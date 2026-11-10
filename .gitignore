@@ -1,0 +1,68 @@
+.DS_Store
+
+application/cache/*
+!application/cache/index.html
+
+application/logs/*
+!application/logs/index.html
+
+!application/*/.htaccess
+
+composer.lock
+tests/mocks/database/ci_test.sqlite
+
+user_guide_src/build/*
+user_guide_src/cilexer/build/*
+user_guide_src/cilexer/dist/*
+user_guide_src/cilexer/pycilexer.egg-info/*
+/vendor/
+
+# IDE Files
+#-------------------------
+/nbproject/
+.idea/*
+*.vscode/
+
+## Sublime Text cache files
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+/tests/tests/
+/tests/results/
+
+# Konfigurasi Lokal (Kredensial & Base URL)
+#-------------------------
+application/config/config.local.php
+application/config/database.local.php
+application/config/environment.local.php
+environment.local.php
+
+# Storage (Di luar akses publik)
+#-------------------------
+storage/backup/*
+!storage/backup/index.html
+storage/logs/*
+!storage/logs/index.html
+storage/sessions/*
+!storage/sessions/index.html
+
+# Uploads (Foto & Logo)
+#-------------------------
+uploads/guru/*
+!uploads/guru/index.html
+!uploads/guru/.htaccess
+uploads/logo/*
+!uploads/logo/index.html
+!uploads/logo/.htaccess
+
+# Node & Build Tooling
+#-------------------------
+node_modules/
+package-lock.json
+.npm/
+
+# Temporary
+powershell.cmd
+powershell.bat

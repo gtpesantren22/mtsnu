@@ -1,0 +1,26 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Blokir file dan direktori tersembunyi (dotfile, misalnya .git, .env, kecuali .well-known)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Blokir akses langsung via web ke folder internal, storage, sumber build, dan dependensi
+    RewriteRule ^(application|system|storage|src|node_modules)(/.*)?$ - [F,L]
+
+    # Blokir file konfigurasi/dokumentasi/skrip sensitif di root
+    RewriteRule ^(package\.json|package-lock\.json|tailwind\.config\.js|composer\.json|composer\.lock|.*\.(md|sql|bak|log|sh))$ - [F,L,NC]
+
+    # Jika file atau direktori fisik ada, gunakan langsung
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Arahkan semua request lainnya ke index.php (tanda ? untuk kompatibilitas FastCGI/PHP-FPM di Laragon)
+    RewriteRule ^(.*)$ index.php?/$1 [L,QSA]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    ErrorDocument 404 /index.php
+</IfModule>
+
