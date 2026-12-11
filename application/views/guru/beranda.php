@@ -32,14 +32,9 @@ if ($jam_server >= 5 && $jam_server < 11) {
 	<!-- Avatar 48 px di Kiri Nama pada Sapaan -->
 	<?php echo ui_avatar($user_photo, $user_name, 48); ?>
 
-	<!-- Teks Sapaan, Peran, Nama, dan Tanggal -->
+	<!-- Teks Sapaan, Nama, dan Tanggal Sesuai Bagian 12 ATURAN_INDUK.md -->
 	<div class="min-w-0 flex-1">
-		<div class="flex items-center gap-2">
-			<p class="text-xs text-[#475569] font-medium leading-none"><?php echo $salam; ?>,</p>
-			<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] leading-none">
-				<?php echo ($user_role === 'kepsek') ? 'Kepala Sekolah' : 'Guru'; ?>
-			</span>
-		</div>
+		<p class="text-xs text-[#475569] font-medium leading-none"><?php echo $salam; ?>,</p>
 		<h2 class="text-[20px] sm:text-[22px] font-bold text-[#0F172A] truncate leading-tight mt-1.5"><?php echo html_escape($user_name); ?></h2>
 		<p class="text-xs sm:text-sm text-[#475569] mt-1"><?php echo function_exists('tanggal_indonesia') ? tanggal_indonesia(date('Y-m-d'), TRUE) : date('d F Y'); ?></p>
 	</div>

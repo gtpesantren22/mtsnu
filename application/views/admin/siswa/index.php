@@ -77,6 +77,47 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 			<?php endif; ?>
 		</form>
 
+		<!-- SATU Kontrol QR di Toolbar: Tombol dengan Menu Unduh ZIP -->
+		<div class="relative flex-shrink-0" id="qrDropdownWrapper">
+			<button type="button"
+					id="btnQrDropdown"
+					onclick="toggleQrDropdown(event)"
+					class="w-full sm:w-auto h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] hover:bg-[#F8FAFC] text-[#0F172A] rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#006CA8] transition select-none"
+					aria-expanded="false"
+					aria-haspopup="true">
+				<?php echo ui_icon('qr', 'w-4 h-4 text-[#006CA8]'); ?>
+				<span>QR Siswa</span>
+				<?php echo ui_icon('chevron-down', 'w-4 h-4 text-[#64748B]'); ?>
+			</button>
+
+			<!-- Menu Dropdown Unduh ZIP -->
+			<div id="qrDropdownMenu"
+				 class="hidden absolute right-0 mt-1.5 w-64 bg-white border border-[#E2E8F0] rounded-xl shadow-lg py-1.5 z-30 transition-all">
+				<?php
+					$zip_params = array();
+					if ($tp_filter > 0) $zip_params['tp'] = $tp_filter;
+					if ($kelas_filter > 0) $zip_params['kelas'] = $kelas_filter;
+					$zip_url = site_url('admin/siswa/unduh-qr-zip') . ( ! empty($zip_params) ? '?' . http_build_query($zip_params) : '');
+
+					$label_zip = 'Unduh ZIP (Semua Siswa Aktif)';
+					if ($kelas_filter > 0) {
+						$label_zip = 'Unduh ZIP (Siswa Kelas Ini)';
+					} elseif ($tp_filter > 0) {
+						$label_zip = 'Unduh ZIP (Tahun Ajaran Ini)';
+					}
+				?>
+				<a href="<?php echo $zip_url; ?>"
+				   onclick="document.getElementById('qrDropdownMenu').classList.add('hidden')"
+				   class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#0F172A] hover:bg-[#F8FAFC] transition">
+					<?php echo ui_icon('download', 'w-4 h-4 text-[#006CA8] flex-shrink-0'); ?>
+					<div class="text-left">
+						<div class="font-medium text-xs text-[#0F172A]"><?php echo $label_zip; ?></div>
+						<div class="text-[11px] text-[#64748B]">Format arsip ZIP (PNG 400x400 px)</div>
+					</div>
+				</a>
+			</div>
+		</div>
+
 		<!-- Tombol Tambah Siswa -->
 		<div class="flex-shrink-0">
 			<?php echo ui_button('Tambah Siswa', 'primary', array('onclick' => 'openModalTambahSiswa()'), 'plus'); ?>
@@ -110,7 +151,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<td class="py-3.5 px-4 text-center text-xs text-[#475569] font-medium">
 								<?php echo $no++; ?>
 							</td>
-							<td class="py-3.5 px-4 font-mono font-semibold text-xs text-[#006CA8] whitespace-nowrap">
+							<td class="py-3.5 px-4 font-semibold text-xs text-[#006CA8] whitespace-nowrap">
 								<?php echo html_escape($s->nis); ?>
 							</td>
 							<td class="py-3.5 px-4">
@@ -121,7 +162,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 									</span>
 								</div>
 								<?php if ($s->nisn): ?>
-									<div class="text-[11px] text-[#475569] mt-0.5 font-mono">NISN: <?php echo html_escape($s->nisn); ?></div>
+									<div class="text-[11px] text-[#475569] mt-0.5">NISN: <?php echo html_escape($s->nisn); ?></div>
 								<?php endif; ?>
 							</td>
 							<td class="py-3.5 px-4 whitespace-nowrap">
@@ -137,6 +178,13 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 								<?php echo ui_badge($s->status); ?>
 							</td>
 							<td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+								<!-- Tombol Unduh QR Siswa (PNG) -->
+								<a href="<?php echo site_url('admin/siswa/unduh-qr/' . (int)$s->id); ?>"
+								   class="inline-flex items-center text-[#006CA8] hover:text-[#00598A] font-medium text-xs py-1 px-2 rounded hover:bg-[#E0F2FE]/50 transition"
+								   title="Unduh Gambar QR Code Siswa (PNG)">
+									<?php echo ui_icon('qr', 'w-3.5 h-3.5 mr-1'); ?> QR
+								</a>
+
 								<!-- Tombol Detail Lengkap -->
 								<button type="button"
 										onclick="openModalDetailSiswa(<?php echo (int)$s->id; ?>)"
@@ -210,12 +258,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 					<!-- NIS & NISN -->
 					<div>
 						<label for="siswa-nis" class="block text-sm font-medium text-[#0F172A] mb-1.5">Nomor Induk Siswa (NIS) <span class="text-red-500">*</span></label>
-						<input type="text" id="siswa-nis" name="nis" required maxlength="30" placeholder="Contoh: 2026001" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm font-mono text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+						<input type="text" id="siswa-nis" name="nis" required maxlength="30" placeholder="Contoh: 2026001" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
 						<p class="mt-1 text-[11px] text-[#475569]">NIS bersifat unik untuk setiap siswa.</p>
 					</div>
 					<div>
 						<label for="siswa-nisn" class="block text-sm font-medium text-[#0F172A] mb-1.5">NISN (Opsional)</label>
-						<input type="text" id="siswa-nisn" name="nisn" maxlength="20" placeholder="10 digit NISN nasional" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm font-mono text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+						<input type="text" id="siswa-nisn" name="nisn" maxlength="20" placeholder="10 digit NISN nasional" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
 					</div>
 
 					<!-- Nama Lengkap & Jenis Kelamin -->
@@ -316,8 +364,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 					<span id="detail-badge-jk" class="px-2 py-0.5 text-xs font-bold rounded bg-gray-200 text-[#475569]">-</span>
 				</div>
 				<div class="text-xs text-[#475569] mt-0.5 flex flex-wrap gap-x-3">
-					<span>NIS: <strong class="font-mono text-[#006CA8]" id="detail-nis">-</strong></span>
-					<span id="wrap-detail-nisn">NISN: <strong class="font-mono" id="detail-nisn">-</strong></span>
+					<span>NIS: <strong class="text-[#006CA8]" id="detail-nis">-</strong></span>
+					<span id="wrap-detail-nisn">NISN: <strong class="" id="detail-nisn">-</strong></span>
 				</div>
 			</div>
 			<div>
@@ -351,14 +399,14 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 					<span class="text-xs text-[#475569] block">Nama Bapak:</span>
 					<span class="text-sm font-semibold" id="detail-bapak">-</span>
 					<div class="text-xs mt-0.5" id="detail-hp-bapak-wrap">
-						<span class="text-[#475569]">No HP:</span> <span class="font-mono" id="detail-hp-bapak">-</span>
+						<span class="text-[#475569]">No HP:</span> <span class="" id="detail-hp-bapak">-</span>
 					</div>
 				</div>
 				<div class="pt-1.5 border-t border-[#F1F5F9]">
 					<span class="text-xs text-[#475569] block">Nama Ibu:</span>
 					<span class="text-sm font-semibold" id="detail-ibu">-</span>
 					<div class="text-xs mt-0.5" id="detail-hp-ibu-wrap">
-						<span class="text-[#475569]">No HP:</span> <span class="font-mono" id="detail-hp-ibu">-</span>
+						<span class="text-[#475569]">No HP:</span> <span class="" id="detail-hp-ibu">-</span>
 					</div>
 				</div>
 			</div>
@@ -406,7 +454,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 		<p class="text-sm text-[#475569] leading-relaxed mb-2">Apakah Anda yakin ingin menghapus data siswa ini?</p>
 		<div class="bg-gray-50 p-3 rounded-xl border border-[#E2E8F0] text-sm">
 			<p class="font-bold text-[#0F172A]" id="hapus-siswa-nama">-</p>
-			<p class="text-xs text-[#475569] mt-0.5 font-mono" id="hapus-siswa-nis">-</p>
+			<p class="text-xs text-[#475569] mt-0.5" id="hapus-siswa-nis">-</p>
 		</div>
 		<p class="text-xs text-red-600 mt-2.5 font-medium leading-relaxed">
 			Perhatian: Siswa yang sudah memiliki riwayat kelas atau absensi jurnal tidak dapat dihapus, hanya dapat diubah statusnya menjadi lulus atau keluar.
@@ -649,5 +697,33 @@ function escapeHtml(text) {
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&#039;');
 }
+
+/**
+ * Kontrol Dropdown QR Siswa pada Toolbar
+ */
+function toggleQrDropdown(e) {
+	e.stopPropagation();
+	const menu = document.getElementById('qrDropdownMenu');
+	const btn = document.getElementById('btnQrDropdown');
+	if (!menu) return;
+	const isHidden = menu.classList.contains('hidden');
+	if (isHidden) {
+		menu.classList.remove('hidden');
+		if (btn) btn.setAttribute('aria-expanded', 'true');
+	} else {
+		menu.classList.add('hidden');
+		if (btn) btn.setAttribute('aria-expanded', 'false');
+	}
+}
+
+document.addEventListener('click', function(e) {
+	const wrapper = document.getElementById('qrDropdownWrapper');
+	const menu = document.getElementById('qrDropdownMenu');
+	const btn = document.getElementById('btnQrDropdown');
+	if (wrapper && !wrapper.contains(e.target) && menu && !menu.classList.contains('hidden')) {
+		menu.classList.add('hidden');
+		if (btn) btn.setAttribute('aria-expanded', 'false');
+	}
+});
 </script>
 

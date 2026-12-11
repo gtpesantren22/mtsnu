@@ -1,0 +1,1050 @@
+2026-11-26 19:19:13: 
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\frame_3.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrspec.php
+Line Number: 568
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrspec.php
+	Line: 568
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 178
+	Function: newFrame
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_0\mask_29_0.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_1\mask_29_1.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_2\mask_29_2.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_3\mask_29_3.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_4\mask_29_4.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_5\mask_29_5.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_6\mask_29_6.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     mkdir(): No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 154
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 154
+	Function: mkdir
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+
+
+A PHP Error was encountered
+
+Severity:    Warning
+Message:     file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_7\mask_29_7.dat): Failed to open stream: No such file or directory
+Filename:    C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+Line Number: 155
+
+Backtrace:
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 155
+	Function: file_put_contents
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php
+	Line: 311
+	Function: makeMaskNo
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 216
+	Function: mask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 240
+	Function: encodeMask
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 279
+	Function: encodeInput
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 486
+	Function: encodeString
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 504
+	Function: encode
+
+	File: C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrencode.php
+	Line: 286
+	Function: encodePNG
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 56
+	Function: png
+
+	File: C:\laragon\www\mtsnu\application\libraries\Qr_lib.php
+	Line: 103
+	Function: generate_png_binary
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 228
+	Function: save_png_file
+
+	File: C:\laragon\www\mtsnu\application\controllers\Core_scenarios_test.php
+	Line: 42
+	Function: test_11_qr_siswa_unik_dan_unduh_zip
+
+	File: C:\laragon\www\mtsnu\index.php
+	Line: 323
+	Function: require_once
+
+

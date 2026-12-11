@@ -36,8 +36,8 @@ $sisa_belum         = max(0, count($daftar_belum_all) - count($daftar_belum_shor
 	<?php endif; ?>
 </div>
 
-<!-- 5 Kartu Ringkasan Hari Ini -->
-<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mb-6">
+<!-- 6 Kartu Ringkasan Hari Ini -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mb-6">
 	<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card">
 		<span class="text-xs font-semibold text-[#475569] block mb-2">Sudah Absen</span>
 		<p class="text-3xl font-bold text-[#006CA8]"><?php echo (int)$kehadiran_hari_ini['sudah_absen']; ?></p>
@@ -55,6 +55,11 @@ $sisa_belum         = max(0, count($daftar_belum_all) - count($daftar_belum_shor
 		<p class="text-3xl font-bold <?php echo ((int)$kehadiran_hari_ini['terlambat'] > 0) ? 'text-amber-700' : 'text-[#0F172A]'; ?>">
 			<?php echo (int)$kehadiran_hari_ini['terlambat']; ?>
 		</p>
+	</div>
+
+	<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card">
+		<span class="text-xs font-semibold text-[#475569] block mb-2">Siswa Hadir</span>
+		<p class="text-3xl font-bold text-sky-700"><?php echo (int)$siswa_hadir_hari_ini; ?></p>
 	</div>
 
 	<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card">

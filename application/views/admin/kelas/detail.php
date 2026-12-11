@@ -115,7 +115,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<td class="py-3.5 px-4 text-center text-xs text-[#475569] font-medium">
 								<?php echo $no++; ?>
 							</td>
-							<td class="py-3.5 px-4 font-mono font-semibold text-xs text-[#006CA8] whitespace-nowrap">
+							<td class="py-3.5 px-4 font-semibold text-xs text-[#006CA8] whitespace-nowrap">
 								<?php echo html_escape($sa->nis); ?>
 							</td>
 							<td class="py-3.5 px-4">
@@ -132,7 +132,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<td class="py-3.5 px-4 whitespace-nowrap text-xs text-[#0F172A]">
 								<?php echo format_tanggal_indo($sa->tgl_masuk, FALSE); ?>
 							</td>
-							<td class="py-3.5 px-4 text-xs font-mono text-[#475569] whitespace-nowrap">
+							<td class="py-3.5 px-4 text-xs text-[#475569] whitespace-nowrap">
 								<?php if ($sa->no_hp_bapak): ?>
 									<div>Bpk: <?php echo html_escape($sa->no_hp_bapak); ?></div>
 								<?php elseif ($sa->no_hp_ibu): ?>
@@ -213,7 +213,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<td class="py-3.5 px-4 text-center text-xs text-[#475569] font-medium">
 								<?php echo $no_riw++; ?>
 							</td>
-							<td class="py-3.5 px-4 font-mono font-semibold text-xs text-[#006CA8] whitespace-nowrap">
+							<td class="py-3.5 px-4 font-semibold text-xs text-[#006CA8] whitespace-nowrap">
 								<?php echo html_escape($rw->nis); ?>
 							</td>
 							<td class="py-3.5 px-4 font-semibold text-sm">

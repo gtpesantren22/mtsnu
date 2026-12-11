@@ -56,7 +56,7 @@ $institution_logo = isset($institution_logo) ? $institution_logo : '';
 		<!-- Kanan: Jam Digital & Tombol Dashboard -->
 		<div class="flex items-center gap-3 sm:gap-4 flex-shrink-0">
 			<div class="text-right hidden sm:block">
-				<div id="live-clock" class="text-base sm:text-lg font-bold font-mono text-[#006CA8] leading-none">
+				<div id="live-clock" class="text-base sm:text-lg font-bold text-[#006CA8] leading-none">
 					<?php echo date('H:i:s'); ?> WIB
 				</div>
 				<div class="text-xs text-[#475569] mt-0.5">

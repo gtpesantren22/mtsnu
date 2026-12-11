@@ -1,0 +1,10 @@
+# Proteksi Folder Backup Database
+# Dilarang diakses langsung melalui URL publik
+<IfModule authz_core_module>
+    Require all denied
+</IfModule>
+<IfModule !authz_core_module>
+    Order Allow,Deny
+    Deny from all
+</IfModule>
+

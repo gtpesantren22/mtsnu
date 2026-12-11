@@ -23,6 +23,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 </div>
 
 <form action="#" method="POST" onsubmit="event.preventDefault();" class="space-y-4">
+	<input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
 	<!-- Kolom Username -->
 	<?php echo ui_input('username', 'Username', '', 'text', array('placeholder' => 'Masukkan username Anda', 'required' => TRUE)); ?>
 

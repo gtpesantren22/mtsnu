@@ -21,24 +21,29 @@ $qs_tab_base = http_build_query(array(
 <!-- Judul Halaman di Area Konten -->
 <div class="pt-1">
 	<h2 class="text-xl font-bold text-[#0F172A] leading-tight">Rekapitulasi Sekolah</h2>
-	<p class="text-xs text-[#475569] mt-1">Laporan kehadiran guru dan jurnal KBM (mode pantau Kepala Sekolah)</p>
+	<p class="text-xs text-[#475569] mt-1">Laporan kehadiran guru, jurnal KBM, dan kehadiran siswa (mode pantau Kepala Sekolah)</p>
 </div>
 
 <?php if ($this->session->flashdata('error_msg')): ?>
 	<?php echo ui_alert($this->session->flashdata('error_msg'), 'danger'); ?>
 <?php endif; ?>
 
-<!-- Navigasi Tab: Kehadiran & Jurnal KBM -->
-<div class="flex items-center gap-2 p-1 bg-white border border-[#E2E8F0] rounded-2xl shadow-card select-none">
+<!-- Navigasi Tab: Guru, Jurnal, Siswa -->
+<div class="flex items-center gap-1.5 p-1 bg-white border border-[#E2E8F0] rounded-2xl shadow-card select-none">
 	<a href="<?php echo site_url('guru/rekap?tab=kehadiran&' . $qs_tab_base); ?>"
-	   class="flex-1 py-2 px-3 rounded-xl text-center text-xs font-bold transition flex items-center justify-center gap-1.5 <?php echo ($tab === 'kehadiran') ? 'bg-[#006CA8] text-white shadow-sm' : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'; ?>">
+	   class="flex-1 py-2 px-2 rounded-xl text-center text-xs font-bold transition flex items-center justify-center gap-1 <?php echo ($tab === 'kehadiran') ? 'bg-[#006CA8] text-white shadow-sm' : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'; ?>">
 		<?php echo ui_icon('users', 'w-4 h-4'); ?>
-		<span>Kehadiran Guru</span>
+		<span>Guru</span>
 	</a>
 	<a href="<?php echo site_url('guru/rekap?tab=jurnal&' . $qs_tab_base); ?>"
-	   class="flex-1 py-2 px-3 rounded-xl text-center text-xs font-bold transition flex items-center justify-center gap-1.5 <?php echo ($tab === 'jurnal') ? 'bg-[#006CA8] text-white shadow-sm' : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'; ?>">
+	   class="flex-1 py-2 px-2 rounded-xl text-center text-xs font-bold transition flex items-center justify-center gap-1 <?php echo ($tab === 'jurnal') ? 'bg-[#006CA8] text-white shadow-sm' : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'; ?>">
 		<?php echo ui_icon('book', 'w-4 h-4'); ?>
-		<span>Jurnal KBM</span>
+		<span>Jurnal</span>
+	</a>
+	<a href="<?php echo site_url('guru/rekap?tab=siswa&' . $qs_tab_base); ?>"
+	   class="flex-1 py-2 px-2 rounded-xl text-center text-xs font-bold transition flex items-center justify-center gap-1 <?php echo ($tab === 'siswa') ? 'bg-[#006CA8] text-white shadow-sm' : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'; ?>">
+		<?php echo ui_icon('user', 'w-4 h-4'); ?>
+		<span>Siswa</span>
 	</a>
 </div>
 
@@ -80,7 +85,7 @@ $qs_tab_base = http_build_query(array(
 					<?php endforeach; ?>
 				</select>
 			</div>
-		<?php else: ?>
+		<?php elseif ($tab === 'jurnal'): ?>
 			<div>
 				<label for="kp-guru-jurnal" class="block text-[11px] font-semibold text-[#475569] mb-1">Guru Pengajar</label>
 				<select id="kp-guru-jurnal"
@@ -120,6 +125,31 @@ $qs_tab_base = http_build_query(array(
 							</option>
 						<?php endforeach; ?>
 					</select>
+				</div>
+			</div>
+		<?php else: ?>
+			<div class="grid grid-cols-2 gap-2.5">
+				<div>
+					<label for="kp-kelas-siswa" class="block text-[11px] font-semibold text-[#475569] mb-1">Kelas</label>
+					<select id="kp-kelas-siswa"
+							name="kelas_id"
+							class="w-full h-11 px-3 bg-white border border-[#64748B] rounded-xl text-xs font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#006CA8]">
+						<option value="0">Semua Kelas</option>
+						<?php foreach ($all_kelas as $k): ?>
+							<option value="<?php echo (int)$k->id; ?>" <?php echo ((int)$k->id === $kelas_id) ? 'selected' : ''; ?>>
+								Kelas <?php echo html_escape($k->nama); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+				<div>
+					<label for="kp-q-siswa" class="block text-[11px] font-semibold text-[#475569] mb-1">Cari Nama / NIS</label>
+					<input type="text"
+						   id="kp-q-siswa"
+						   name="q"
+						   value="<?php echo html_escape($filters['q']); ?>"
+						   placeholder="Nama atau NIS..."
+						   class="w-full h-11 px-3 bg-white border border-[#64748B] rounded-xl text-xs font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#006CA8]">
 				</div>
 			</div>
 		<?php endif; ?>
@@ -217,7 +247,7 @@ $qs_tab_base = http_build_query(array(
 		<?php endif; ?>
 	</div>
 
-<?php else: ?>
+<?php elseif ($tab === 'jurnal'): ?>
 
 	<!-- Kartu Ringkasan Jurnal KBM -->
 	<div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-card space-y-3">
@@ -310,6 +340,64 @@ $qs_tab_base = http_build_query(array(
 							<span class="px-2 py-0.5 rounded-md bg-[#FEE2E2] text-[#7F1D1D] border border-[#FECACA]">A: <?php echo (int)$sesi->total_a; ?></span>
 						</div>
 					<?php endif; ?>
+				</button>
+			<?php endforeach; ?>
+		<?php endif; ?>
+	</div>
+
+<?php else: ?>
+
+	<!-- Daftar Rekap Kehadiran Siswa (Hanya Lihat, Klik untuk Detail Per Tanggal) -->
+	<div class="space-y-3">
+		<?php if (empty($siswa_rows)): ?>
+			<div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-card">
+				<?php echo ui_empty_state('Belum ada data kehadiran siswa untuk periode yang dipilih.', '', 'users'); ?>
+			</div>
+		<?php else: ?>
+			<?php foreach ($siswa_rows as $row): ?>
+				<button type="button"
+						onclick="kpBukaDetailSiswa(<?php echo (int)$row->id; ?>, '<?php echo html_escape(addslashes($row->nama)); ?>', '<?php echo html_escape(addslashes($row->kelas_nama)); ?>')"
+						class="w-full text-left bg-white border border-[#E2E8F0] hover:border-[#006CA8] rounded-2xl p-4 shadow-card transition">
+					<div class="flex items-center justify-between gap-3">
+						<div class="min-w-0 flex-1">
+							<p class="text-sm font-bold text-[#0F172A] truncate"><?php echo html_escape($row->nama); ?></p>
+							<div class="flex items-center gap-2 mt-0.5">
+								<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#E0F2FE] text-[#0C4A6E]">
+									Kelas <?php echo html_escape($row->kelas_nama); ?>
+								</span>
+								<span class="text-[11px] text-[#475569]">
+									NIS: <?php echo html_escape($row->nis); ?>
+								</span>
+							</div>
+						</div>
+						<?php echo ui_icon('chevron-right', 'w-4 h-4 text-[#64748B] flex-shrink-0'); ?>
+					</div>
+
+					<div class="grid grid-cols-5 gap-1 mt-3 text-center">
+						<div class="px-1 py-1.5 rounded-lg bg-[#E0F2FE] text-[#0C4A6E] border border-[#BAE6FD]">
+							<span class="text-[10px] block font-medium">Hadir</span>
+							<strong class="text-xs font-bold"><?php echo (int)$row->hadir; ?></strong>
+						</div>
+						<div class="px-1 py-1.5 rounded-lg bg-[#FEF3C7] text-[#78350F] border border-[#FDE68A]">
+							<span class="text-[10px] block font-medium">Telat</span>
+							<strong class="text-xs font-bold"><?php echo (int)$row->terlambat; ?></strong>
+						</div>
+						<div class="px-1 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+							<span class="text-[10px] block font-medium">Izin</span>
+							<strong class="text-xs font-bold"><?php echo (int)$row->izin; ?></strong>
+						</div>
+						<div class="px-1 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
+							<span class="text-[10px] block font-medium">Sakit</span>
+							<strong class="text-xs font-bold"><?php echo (int)$row->sakit; ?></strong>
+						</div>
+						<div class="px-1 py-1.5 rounded-lg bg-[#FEE2E2] text-[#7F1D1D] border border-[#FECACA]">
+							<span class="text-[10px] block font-medium">Alpa</span>
+							<strong class="text-xs font-bold"><?php echo (int)$row->alpa; ?></strong>
+						</div>
+					</div>
+					<div class="mt-2 text-right">
+						<span class="text-[10px] text-[#64748B]">Total: <?php echo (int)$row->total_hari_kerja; ?> hari kerja</span>
+					</div>
 				</button>
 			<?php endforeach; ?>
 		<?php endif; ?>
@@ -448,6 +536,127 @@ $qs_tab_base = http_build_query(array(
 		.catch(function() {
 			if (loadEl) loadEl.classList.add('hidden');
 			contEl.innerHTML = '<div class="p-3.5 rounded-xl bg-[#FEE2E2] border border-[#FECACA] text-xs text-[#7F1D1D]">Gagal terhubung ke server.</div>';
+			contEl.classList.remove('hidden');
+		});
+	}
+	</script>
+<?php endif; ?>
+
+<?php if ($tab === 'siswa'): ?>
+	<?php
+		$kp_sw_body = '
+		<div id="kp-sw-loading" class="py-8 text-center">
+			<div class="w-8 h-8 rounded-full border-2 border-[#006CA8] border-t-white animate-spin mx-auto mb-3"></div>
+			<p class="text-xs text-[#475569]">Memuat rincian tanggal...</p>
+		</div>
+		<div id="kp-sw-content" class="hidden">
+			<div class="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+				<table class="w-full text-left border-collapse text-xs">
+					<thead>
+						<tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] font-bold text-[#475569]">
+							<th class="py-2.5 px-3 w-10 text-center">No</th>
+							<th class="py-2.5 px-3">Tanggal</th>
+							<th class="py-2.5 px-3 text-center">Status</th>
+							<th class="py-2.5 px-3 text-center">Datang</th>
+							<th class="py-2.5 px-3 text-center">Pulang</th>
+							<th class="py-2.5 px-3">Keterangan</th>
+						</tr>
+					</thead>
+					<tbody id="kp-sw-tbody" class="divide-y divide-[#E2E8F0] text-[#0F172A]"></tbody>
+				</table>
+			</div>
+		</div>';
+
+		$kp_sw_footer = '
+		<button type="button" onclick="uiCloseModal(\'modal-kp-detail-siswa\')" class="h-11 px-5 rounded-xl border border-[#64748B] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] transition">
+			Tutup
+		</button>';
+
+		echo ui_modal('modal-kp-detail-siswa', 'Rincian Kehadiran Siswa', $kp_sw_body, $kp_sw_footer, 'lg');
+	?>
+	<script>
+	function kpEscapeHtml(str) {
+		if (str === null || str === undefined) return '';
+		var div = document.createElement('div');
+		div.textContent = String(str);
+		return div.innerHTML;
+	}
+
+	function kpBukaDetailSiswa(siswaId, nama, kelasNama) {
+		var loadEl = document.getElementById('kp-sw-loading');
+		var contEl = document.getElementById('kp-sw-content');
+		var tbody = document.getElementById('kp-sw-tbody');
+
+		if (loadEl) loadEl.classList.remove('hidden');
+		if (contEl) contEl.classList.add('hidden');
+		if (tbody) tbody.innerHTML = '';
+
+		var titleEl = document.querySelector('#modal-kp-detail-siswa h3');
+		if (titleEl) {
+			titleEl.innerHTML = kpEscapeHtml(nama) + ' <span class="text-xs font-normal text-[#475569]">(Kelas ' + kpEscapeHtml(kelasNama) + ')</span>';
+		}
+
+		uiOpenModal('modal-kp-detail-siswa');
+
+		var url = "<?php echo site_url('guru/rekap/siswa-detail/'); ?>" + siswaId + "?tgl_mulai=<?php echo urlencode($tgl_mulai); ?>&tgl_selesai=<?php echo urlencode($tgl_selesai); ?>";
+		fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+		.then(function(r) { return r.json(); })
+		.then(function(resp) {
+			if (loadEl) loadEl.classList.add('hidden');
+			if (!resp || !resp.success || !resp.detail || !resp.detail.length) {
+				tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-[#64748B]">Tidak ada catatan kehadiran untuk periode ini.</td></tr>';
+				contEl.classList.remove('hidden');
+				return;
+			}
+
+			var html = '';
+			for (var i = 0; i < resp.detail.length; i++) {
+				var d = resp.detail[i];
+				var badgeClass = 'bg-gray-100 text-gray-700';
+				var badgeLabel = d.status.toUpperCase();
+
+				if (d.status === 'hadir') {
+					badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+					badgeLabel = 'Hadir';
+				} else if (d.status === 'terlambat') {
+					badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
+					badgeLabel = 'Terlambat';
+				} else if (d.status === 'izin') {
+					badgeClass = 'bg-blue-50 text-blue-700 border border-blue-200';
+					badgeLabel = 'Izin';
+				} else if (d.status === 'sakit') {
+					badgeClass = 'bg-purple-50 text-purple-700 border border-purple-200';
+					badgeLabel = 'Sakit';
+				} else if (d.status === 'alpa') {
+					badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
+					badgeLabel = 'Alpa';
+				} else if (d.status === 'libur' || d.status === 'non_kerja') {
+					badgeClass = 'bg-gray-100 text-gray-500 border border-gray-200';
+					badgeLabel = (d.status === 'libur') ? 'Libur' : 'Non-Kerja';
+				} else if (d.status === 'belum_datang') {
+					badgeClass = 'bg-slate-100 text-slate-700 border border-slate-300';
+					badgeLabel = 'Belum Datang';
+				}
+
+				var jamD = d.jam_datang ? d.jam_datang.substring(0, 5) : '-';
+				var jamP = d.jam_pulang ? d.jam_pulang.substring(0, 5) : '-';
+
+				html += '<tr class="hover:bg-[#F8FAFC]">';
+				html += '<td class="py-2.5 px-3 text-center text-[#475569] font-medium">' + (i + 1) + '</td>';
+				html += '<td class="py-2.5 px-3 font-medium whitespace-nowrap">' + kpEscapeHtml(d.tanggal) + '</td>';
+				html += '<td class="py-2.5 px-3 text-center"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ' + badgeClass + '">' + badgeLabel + '</span></td>';
+				html += '<td class="py-2.5 px-3 text-center">' + jamD + '</td>';
+				html += '<td class="py-2.5 px-3 text-center">' + jamP + '</td>';
+				html += '<td class="py-2.5 px-3 text-[#475569]">' + kpEscapeHtml(d.keterangan || '-') + '</td>';
+				html += '</tr>';
+			}
+
+			tbody.innerHTML = html;
+			contEl.classList.remove('hidden');
+		})
+		.catch(function() {
+			if (loadEl) loadEl.classList.add('hidden');
+			tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-red-500">Gagal terhubung ke server.</td></tr>';
 			contEl.classList.remove('hidden');
 		});
 	}

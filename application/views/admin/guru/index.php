@@ -38,11 +38,11 @@ $kredensial = $this->session->flashdata('kredensial_baru');
 					</div>
 					<div>
 						<span class="block text-xs text-[#475569]">Username</span>
-						<span class="font-mono font-bold text-[#0F172A]"><?php echo html_escape($kredensial['username']); ?></span>
+						<span class="font-bold text-[#0F172A]"><?php echo html_escape($kredensial['username']); ?></span>
 					</div>
 					<div>
 						<span class="block text-xs text-[#475569]">Kata Sandi Awal</span>
-						<span class="font-mono font-bold text-base text-[#006CA8] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#CBD5E1] inline-block"><?php echo html_escape($kredensial['plain_password']); ?></span>
+						<span class="font-bold text-base text-[#006CA8] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#CBD5E1] inline-block"><?php echo html_escape($kredensial['plain_password']); ?></span>
 					</div>
 				</div>
 
@@ -164,7 +164,7 @@ $kredensial = $this->session->flashdata('kredensial_baru');
 							</td>
 							<td class="py-3 px-4">
 								<?php if ($g->username): ?>
-									<p class="font-mono text-xs font-bold text-[#006CA8]">@<?php echo html_escape($g->username); ?></p>
+									<p class="text-xs font-bold text-[#006CA8]">@<?php echo html_escape($g->username); ?></p>
 									<p class="text-[11px] text-[#475569]"><?php echo ((int)$g->user_active === 1) ? 'Akun Aktif' : 'Akun Nonaktif'; ?></p>
 								<?php else: ?>
 									<span class="text-xs text-gray-400 italic">Belum ada akun</span>
@@ -317,7 +317,7 @@ $kredensial = $this->session->flashdata('kredensial_baru');
 				<!-- Blok Khusus Tambah Guru Baru: Username Login -->
 				<div id="wrap-tambah-akun">
 					<label for="guru-username" class="block text-sm font-medium text-[#0F172A] mb-1.5">Username Login Baru <span class="text-red-500">*</span></label>
-					<input type="text" id="guru-username" name="username" maxlength="50" placeholder="Contoh: budi_santoso" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm font-mono text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+					<input type="text" id="guru-username" name="username" maxlength="50" placeholder="Contoh: budi_santoso" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
 					<p class="mt-1 text-xs text-[#475569]">Kata sandi awal akan dibuat secara acak oleh sistem dan ditampilkan kepada Anda setelah disimpan.</p>
 				</div>
 

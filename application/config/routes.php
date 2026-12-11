@@ -76,12 +76,16 @@ $route['guru/jurnal/lihat/(:num)']    = 'guru/jurnal/lihat/$1';
 /* Rute Menu Rekap Kepala Sekolah (Hanya Lihat, Tanpa Koreksi) */
 $route['guru/rekap']                         = 'guru/rekap/index';
 $route['guru/rekap/jurnal']                  = 'guru/rekap/jurnal';
+$route['guru/rekap/siswa']                   = 'guru/rekap/siswa';
 $route['guru/rekap/kehadiran-detail/(:num)'] = 'guru/rekap/kehadiran_detail/$1';
 $route['guru/rekap/jurnal-detail']           = 'guru/rekap/jurnal_detail';
+$route['guru/rekap/siswa-detail/(:num)']     = 'guru/rekap/siswa_detail/$1';
 $route['guru/rekap/kehadiran-cetak']         = 'guru/rekap/kehadiran_cetak';
 $route['guru/rekap/kehadiran-excel']         = 'guru/rekap/kehadiran_excel';
 $route['guru/rekap/jurnal-cetak']            = 'guru/rekap/jurnal_cetak';
 $route['guru/rekap/jurnal-excel']            = 'guru/rekap/jurnal_excel';
+$route['guru/rekap/siswa-cetak']             = 'guru/rekap/siswa_cetak';
+$route['guru/rekap/siswa-excel']             = 'guru/rekap/siswa_excel';
 
 /* Rute Data Pokok: Tahun Pelajaran & Semester (Fitur Tunggal Terpadu) */
 $route['admin/tahun-pelajaran']                   = 'admin/tahun_pelajaran/index';
@@ -112,6 +116,22 @@ $route['admin/siswa/simpan']             = 'admin/siswa/simpan';
 $route['admin/siswa/get-json/(:num)']    = 'admin/siswa/get_json/$1';
 $route['admin/siswa/detail-json/(:num)'] = 'admin/siswa/detail_json/$1';
 $route['admin/siswa/hapus/(:num)']       = 'admin/siswa/hapus/$1';
+$route['admin/siswa/unduh-qr/(:num)']    = 'admin/siswa/unduh_qr/$1';
+$route['admin/siswa/unduh-qr-zip']       = 'admin/siswa/unduh_qr_zip';
+
+/* Rute Kehadiran Siswa (Terminal Scan Gerbang & Pemantauan Harian + Rekap) */
+$route['admin/terminal-scan']                    = 'admin/terminal_scan/index';
+$route['admin/terminal-scan/proses']             = 'admin/terminal_scan/proses';
+$route['admin/terminal-scan/proses-notifikasi']  = 'admin/terminal_scan/proses_notifikasi';
+$route['admin/kehadiran-siswa']                  = 'admin/kehadiran_siswa/index';
+$route['admin/kehadiran-siswa/get-json/(:num)']  = 'admin/kehadiran_siswa/get_json/$1';
+$route['admin/kehadiran-siswa/simpan']           = 'admin/kehadiran_siswa/simpan';
+$route['admin/rekap-siswa']                      = 'admin/rekap_siswa/index';
+$route['admin/rekap-siswa/detail/(:num)']        = 'admin/rekap_siswa/detail/$1';
+$route['admin/rekap-siswa/cetak']                = 'admin/rekap_siswa/cetak';
+$route['admin/rekap-siswa/excel']                = 'admin/rekap_siswa/excel';
+$route['admin/notifikasi-wa']                    = 'admin/notifikasi_wa/index';
+$route['admin/notifikasi-wa/kirim-ulang/(:num)'] = 'admin/notifikasi_wa/kirim_ulang/$1';
 
 /* Rute Data Pokok: Rombongan Belajar (Kelas) & Penempatan Siswa */
 $route['admin/kelas']                          = 'admin/kelas/index';
@@ -178,6 +198,9 @@ $route['cron/backup']                          = 'cron_backup/index';
 /* Rute Pengaturan Aplikasi (Khusus Admin Utama) */
 $route['admin/pengaturan']                     = 'admin/pengaturan/index';
 $route['admin/pengaturan/simpan']              = 'admin/pengaturan/simpan';
+$route['admin/pengaturan/wa-status']           = 'admin/pengaturan/wa_status';
+$route['admin/pengaturan/wa-qr']               = 'admin/pengaturan/wa_qr';
+$route['admin/pengaturan/wa-test']             = 'admin/pengaturan/wa_test';
 
 /* Rute Kalender Hari Libur (Khusus Admin Utama) */
 $route['admin/libur']                          = 'admin/hari_libur/index';

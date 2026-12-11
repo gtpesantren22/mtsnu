@@ -143,7 +143,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<td class="py-3.5 px-4">
 								<div class="font-medium text-sm text-[#0F172A]"><?php echo html_escape($j->mapel_nama); ?></div>
 								<?php if ($j->mapel_kode): ?>
-									<span class="inline-block text-[11px] font-mono text-[#475569] bg-gray-100 px-1.5 py-0.5 rounded mt-0.5">
+									<span class="inline-block text-[11px] text-[#475569] bg-gray-100 px-1.5 py-0.5 rounded mt-0.5">
 										<?php echo html_escape($j->mapel_kode); ?>
 									</span>
 								<?php endif; ?>
@@ -151,7 +151,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<td class="py-3.5 px-4">
 								<div class="font-medium text-sm text-[#0F172A]"><?php echo html_escape($j->guru_nama); ?></div>
 								<?php if ($j->guru_nip): ?>
-									<div class="text-[11px] font-mono text-[#475569]">NIP: <?php echo html_escape($j->guru_nip); ?></div>
+									<div class="text-[11px] text-[#475569]">NIP: <?php echo html_escape($j->guru_nip); ?></div>
 								<?php endif; ?>
 							</td>
 							<td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">

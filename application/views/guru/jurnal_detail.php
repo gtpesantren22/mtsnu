@@ -42,7 +42,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 			<?php echo html_escape($jurnal->mapel_nama); ?>
 		</h3>
 		<p class="text-xs text-[#475569] mt-0.5">
-			Kode: <span class="font-mono"><?php echo html_escape($jurnal->mapel_kode); ?></span>
+			Kode: <span class=""><?php echo html_escape($jurnal->mapel_kode); ?></span>
 		</p>
 	</div>
 
@@ -117,7 +117,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 				<div class="py-2.5 flex items-center justify-between gap-2.5 first:pt-0 last:pb-0">
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center gap-2">
-							<span class="text-xs text-[#64748B] font-mono w-5 flex-shrink-0"><?php echo $no++; ?>.</span>
+							<span class="text-xs text-[#64748B] w-5 flex-shrink-0"><?php echo $no++; ?>.</span>
 							<div class="min-w-0">
 								<span class="text-xs font-bold text-[#0F172A] block truncate leading-tight">
 									<?php echo html_escape($sw->siswa_nama); ?>

@@ -29,7 +29,15 @@ class MY_Controller extends CI_Controller {
 
 		// Set default data bersama dari tabel pengaturan
 		$nama_lembaga = $this->pengaturan_model->get('nama_lembaga', 'MTs Nahdlatul Ulama');
-		$logo         = $this->pengaturan_model->get('logo', '');
+		$logo         = ltrim((string)$this->pengaturan_model->get('logo', ''), '/\\');
+		if ($logo !== '' && ! file_exists(FCPATH . $logo))
+		{
+			// Fallback cerdas: jika di database hanya tertulis nama berkas tanpa direktori uploads/logo/
+			if (file_exists(FCPATH . 'uploads/logo/' . $logo))
+			{
+				$logo = 'uploads/logo/' . $logo;
+			}
+		}
 		$this->data['app_name']         = 'Absensi & Jurnal KBM';
 		$this->data['institution']      = $nama_lembaga;
 		$this->data['institution_logo'] = $logo;

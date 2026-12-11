@@ -49,11 +49,11 @@ $kredensial_reset = $this->session->flashdata('kredensial_reset');
 					</div>
 					<div>
 						<span class="block text-xs text-[#475569]">Username</span>
-						<span class="font-mono font-bold text-[#0F172A]"><?php echo html_escape($kredensial_baru['username']); ?></span>
+						<span class="font-bold text-[#0F172A]"><?php echo html_escape($kredensial_baru['username']); ?></span>
 					</div>
 					<div>
 						<span class="block text-xs text-[#475569]">Kata Sandi Awal</span>
-						<span class="font-mono font-bold text-base text-[#006CA8] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#CBD5E1] inline-block"><?php echo html_escape($kredensial_baru['plain_password']); ?></span>
+						<span class="font-bold text-base text-[#006CA8] bg-[#F8FAFC] px-2 py-0.5 rounded border border-[#CBD5E1] inline-block"><?php echo html_escape($kredensial_baru['plain_password']); ?></span>
 					</div>
 				</div>
 				<div class="mt-3 text-right">
@@ -85,11 +85,11 @@ $kredensial_reset = $this->session->flashdata('kredensial_reset');
 					</div>
 					<div>
 						<span class="block text-xs text-[#475569]">Username</span>
-						<span class="font-mono font-bold text-[#0F172A]"><?php echo html_escape($kredensial_reset['username']); ?></span>
+						<span class="font-bold text-[#0F172A]"><?php echo html_escape($kredensial_reset['username']); ?></span>
 					</div>
 					<div>
 						<span class="block text-xs text-[#475569]">Kata Sandi Baru</span>
-						<span class="font-mono font-bold text-base text-[#D97706] bg-[#FFFBEB] px-2.5 py-0.5 rounded border border-[#FDE68A] inline-block"><?php echo html_escape($kredensial_reset['plain_password']); ?></span>
+						<span class="font-bold text-base text-[#D97706] bg-[#FFFBEB] px-2.5 py-0.5 rounded border border-[#FDE68A] inline-block"><?php echo html_escape($kredensial_reset['plain_password']); ?></span>
 					</div>
 				</div>
 				<div class="mt-3 text-right">
@@ -189,7 +189,7 @@ $kredensial_reset = $this->session->flashdata('kredensial_reset');
 							<td class="py-3 px-4 text-center text-xs text-[#475569]">
 								<?php echo ($page - 1) * $limit + $idx + 1; ?>
 							</td>
-							<td class="py-3 px-4 font-mono font-bold text-xs text-[#006CA8]">
+							<td class="py-3 px-4 font-bold text-xs text-[#006CA8]">
 								@<?php echo html_escape($u->username); ?>
 								<?php if ($is_self): ?>
 									<span class="block text-[10px] text-emerald-600 font-sans font-semibold mt-0.5">(Akun Anda)</span>
@@ -355,7 +355,7 @@ $kredensial_reset = $this->session->flashdata('kredensial_reset');
 
 				<div>
 					<label for="admin-username" class="block text-sm font-medium text-[#0F172A] mb-1.5">Username Login</label>
-					<input type="text" id="admin-username" name="username" required maxlength="50" placeholder="Contoh: admin_yusuf" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm font-mono text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+					<input type="text" id="admin-username" name="username" required maxlength="50" placeholder="Contoh: admin_yusuf" class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
 				</div>
 
 				<div>

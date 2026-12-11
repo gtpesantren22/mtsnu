@@ -54,15 +54,6 @@ class Foto_lib {
 				. "        Order Allow,Deny\n"
 				. "        Deny from all\n"
 				. "    </FilesMatch>\n"
-				. "</IfModule>\n\n"
-				. "Options -ExecCGI -Indexes\n"
-				. "RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .jsp .asp\n"
-				. "RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .jsp .asp\n"
-				. "<IfModule mod_php7.c>\n"
-				. "    php_flag engine off\n"
-				. "</IfModule>\n"
-				. "<IfModule mod_php8.c>\n"
-				. "    php_flag engine off\n"
 				. "</IfModule>\n";
 			@file_put_contents($htaccess_file, $htaccess_content);
 		}

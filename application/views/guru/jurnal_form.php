@@ -51,7 +51,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 				<?php echo html_escape($jadwal->mapel_nama); ?>
 			</h3>
 			<p class="text-xs text-[#475569] mt-0.5">
-				Kode Mapel: <span class="font-mono"><?php echo html_escape($jadwal->mapel_kode); ?></span>
+				Kode Mapel: <span class=""><?php echo html_escape($jadwal->mapel_kode); ?></span>
 			</p>
 		</div>
 
@@ -125,7 +125,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 							<!-- Nomor & Nama Siswa -->
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center gap-2">
-									<span class="text-xs text-[#64748B] font-mono w-5 flex-shrink-0">
+									<span class="text-xs text-[#64748B] w-5 flex-shrink-0">
 										<?php echo $no++; ?>.
 									</span>
 									<div class="min-w-0">

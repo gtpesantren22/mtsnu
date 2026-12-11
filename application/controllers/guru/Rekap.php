@@ -24,6 +24,8 @@ class Rekap extends Guru_Controller {
 		}
 
 		$this->load->model('absensi_guru_model');
+		$this->load->model('absensi_siswa_model');
+		$this->load->model('siswa_model');
 		$this->load->model('jurnal_model');
 		$this->load->model('guru_model');
 		$this->load->model('kelas_model');
@@ -63,7 +65,12 @@ class Rekap extends Guru_Controller {
 		$tgl_selesai = trim((string)$this->input->get('tgl_selesai', TRUE));
 		$guru_id     = (int)$this->input->get('guru_id', TRUE);
 		$kelas_id    = (int)$this->input->get('kelas_id', TRUE);
+		if ($kelas_id <= 0)
+		{
+			$kelas_id = (int)$this->input->get('kelas', TRUE);
+		}
 		$mapel_id    = (int)$this->input->get('mapel_id', TRUE);
+		$q           = trim((string)$this->input->get('q', TRUE));
 
 		if ( ! $this->_is_valid_date($tgl_mulai))
 		{
@@ -96,6 +103,7 @@ class Rekap extends Guru_Controller {
 			'guru_id'     => max(0, $guru_id),
 			'kelas_id'    => max(0, $kelas_id),
 			'mapel_id'    => max(0, $mapel_id),
+			'q'           => $q,
 		);
 	}
 
@@ -157,12 +165,12 @@ class Rekap extends Guru_Controller {
 	}
 
 	/**
-	 * Halaman utama Menu Rekap Kepala Sekolah (Tab Kehadiran & Jurnal KBM)
+	 * Halaman utama Menu Rekap Kepala Sekolah (Tab Kehadiran Guru, Jurnal KBM, Kehadiran Siswa)
 	 */
 	public function index()
 	{
 		$tab = trim((string)$this->input->get('tab', TRUE));
-		if ( ! in_array($tab, array('kehadiran', 'jurnal'), TRUE))
+		if ( ! in_array($tab, array('kehadiran', 'jurnal', 'siswa'), TRUE))
 		{
 			$tab = 'kehadiran';
 		}
@@ -189,6 +197,7 @@ class Rekap extends Guru_Controller {
 			'guru_options'  => ($tab === 'jurnal') ? $this->guru_model->get_guru_pengajar(FALSE) : $this->_get_guru_semua_options(),
 			'kelas_options' => ($tab === 'jurnal') ? $this->kelas_model->get_all(0) : array(),
 			'mapel_options' => ($tab === 'jurnal') ? $this->mapel_model->get_all() : array(),
+			'all_kelas'     => $this->kelas_model->get_all(),
 			'per_page'      => $per_page,
 		);
 
@@ -219,7 +228,7 @@ class Rekap extends Guru_Controller {
 			$data['cetak_url']         = site_url('guru/rekap/kehadiran-cetak?' . $qs_export);
 			$data['excel_url']         = site_url('guru/rekap/kehadiran-excel?' . $qs_export);
 		}
-		else
+		elseif ($tab === 'jurnal')
 		{
 			if ($filters['kelas_id'] > 0)
 			{
@@ -256,6 +265,58 @@ class Rekap extends Guru_Controller {
 			$data['query_params']    = $query_params;
 			$data['cetak_url']       = site_url('guru/rekap/jurnal-cetak?' . $qs_export);
 			$data['excel_url']       = site_url('guru/rekap/jurnal-excel?' . $qs_export);
+		}
+		else
+		{
+			// Tab Siswa (Mode Pantau Kepala Sekolah)
+			$hari_kerja_cfg = $this->pengaturan_model->get('hari_kerja', '1,2,3,4,5,6');
+
+			if ($filters['kelas_id'] > 0)
+			{
+				$query_params['kelas_id'] = $filters['kelas_id'];
+			}
+			if ($filters['q'] !== '')
+			{
+				$query_params['q'] = $filters['q'];
+			}
+
+			$total_rows  = $this->absensi_siswa_model->count_rekap_siswa(
+				$filters['tgl_mulai'],
+				$filters['tgl_selesai'],
+				$filters['q'],
+				$filters['kelas_id']
+			);
+			$total_pages = max(1, (int)ceil($total_rows / $per_page));
+			if ($page > $total_pages && $total_rows > 0)
+			{
+				$page = $total_pages;
+			}
+			$offset = ($page - 1) * $per_page;
+
+			$rows = $this->absensi_siswa_model->get_rekap_siswa_paginated(
+				$filters['tgl_mulai'],
+				$filters['tgl_selesai'],
+				$per_page,
+				$offset,
+				$filters['q'],
+				$filters['kelas_id'],
+				$hari_kerja_cfg
+			);
+
+			$qs_export = http_build_query(array_filter(array(
+				'tgl_mulai'   => $filters['tgl_mulai'],
+				'tgl_selesai' => $filters['tgl_selesai'],
+				'kelas_id'    => $filters['kelas_id'] > 0 ? $filters['kelas_id'] : NULL,
+				'q'           => $filters['q'] !== '' ? $filters['q'] : NULL,
+			)));
+
+			$data['siswa_rows']   = $rows;
+			$data['total_rows']   = $total_rows;
+			$data['total_pages']  = $total_pages;
+			$data['page']         = $page;
+			$data['query_params'] = $query_params;
+			$data['cetak_url']    = site_url('guru/rekap/siswa-cetak?' . $qs_export);
+			$data['excel_url']    = site_url('guru/rekap/siswa-excel?' . $qs_export);
 		}
 
 		return $this->render('guru/rekap/index', $data);
@@ -623,6 +684,153 @@ class Rekap extends Guru_Controller {
 				(int)$sesi->total_i,
 				(int)$sesi->total_a,
 				$this->_csv_cell($ket_pengganti),
+			));
+		}
+
+		fclose($out);
+	}
+
+	/**
+	 * Pintasan route ke tab Kehadiran Siswa
+	 */
+	public function siswa()
+	{
+		$params        = $this->input->get(NULL, TRUE);
+		$params        = is_array($params) ? $params : array();
+		$params['tab'] = 'siswa';
+		redirect('guru/rekap?' . http_build_query($params));
+	}
+
+	/**
+	 * Endpoint AJAX JSON: Detail Kehadiran Siswa per Tanggal (Mode Pantau Kepala Sekolah)
+	 *
+	 * @param int $siswa_id
+	 */
+	public function siswa_detail($siswa_id = 0)
+	{
+		$siswa_id = (int)$siswa_id;
+		$filters  = $this->_resolve_filters();
+
+		$hari_kerja_cfg = $this->pengaturan_model->get('hari_kerja', '1,2,3,4,5,6');
+
+		$result = $this->absensi_siswa_model->get_detail_siswa_per_tanggal(
+			$siswa_id,
+			$filters['tgl_mulai'],
+			$filters['tgl_selesai'],
+			$hari_kerja_cfg
+		);
+
+		if ( ! $result['siswa'])
+		{
+			$this->output
+				->set_content_type('application/json')
+				->set_status_header(404)
+				->set_output(json_encode(array('success' => FALSE, 'message' => 'Data siswa tidak ditemukan.')));
+			return;
+		}
+
+		$this->output
+			->set_content_type('application/json')
+			->set_output(json_encode(array(
+				'success' => TRUE,
+				'siswa'   => $result['siswa'],
+				'detail'  => $result['detail'],
+			)));
+	}
+
+	/**
+	 * Cetak Rekap Kehadiran Siswa (Halaman Siap Print)
+	 */
+	public function siswa_cetak()
+	{
+		$filters        = $this->_resolve_filters();
+		$hari_kerja_cfg = $this->pengaturan_model->get('hari_kerja', '1,2,3,4,5,6');
+
+		$rows = $this->absensi_siswa_model->get_rekap_siswa_all(
+			$filters['tgl_mulai'],
+			$filters['tgl_selesai'],
+			$filters['q'],
+			$filters['kelas_id'],
+			$hari_kerja_cfg
+		);
+
+		$settings = $this->pengaturan_model->get_all();
+
+		$kelas_nama = 'Semua Kelas';
+		if ($filters['kelas_id'] > 0)
+		{
+			$k_info = $this->kelas_model->get_by_id($filters['kelas_id']);
+			if ($k_info) $kelas_nama = 'Kelas ' . $k_info->nama;
+		}
+
+		$data = array(
+			'filters'             => $filters,
+			'rows'                => $rows,
+			'kelas_nama'          => $kelas_nama,
+			'institution'         => ! empty($settings['nama_lembaga']) ? $settings['nama_lembaga'] : 'MTs Nahdlatul Ulama',
+			'institution_address' => ! empty($settings['alamat']) ? $settings['alamat'] : '',
+			'institution_logo'    => ! empty($settings['logo']) ? $settings['logo'] : '',
+			'kepala_sekolah'      => ! empty($settings['nama_kepala_sekolah']) ? $settings['nama_kepala_sekolah'] : '',
+			'dicetak_pada'        => tanggal_indonesia(date('Y-m-d'), TRUE) . ' ' . date('H:i') . ' WIB',
+		);
+
+		$this->load->view('admin/rekap_siswa/cetak', $data);
+	}
+
+	/**
+	 * Ekspor Excel (CSV UTF-8 BOM) Rekap Kehadiran Siswa
+	 */
+	public function siswa_excel()
+	{
+		$filters        = $this->_resolve_filters();
+		$hari_kerja_cfg = $this->pengaturan_model->get('hari_kerja', '1,2,3,4,5,6');
+
+		$rows = $this->absensi_siswa_model->get_rekap_siswa_all(
+			$filters['tgl_mulai'],
+			$filters['tgl_selesai'],
+			$filters['q'],
+			$filters['kelas_id'],
+			$hari_kerja_cfg
+		);
+
+		$kelas_slug = 'semua_kelas';
+		if ($filters['kelas_id'] > 0)
+		{
+			$k_info = $this->kelas_model->get_by_id($filters['kelas_id']);
+			if ($k_info) $kelas_slug = 'kelas_' . strtolower(trim($k_info->nama));
+		}
+
+		$filename = 'rekap_kehadiran_siswa_' . $kelas_slug . '_' . $filters['tgl_mulai'] . '_sd_' . $filters['tgl_selesai'] . '.csv';
+
+		header('Content-Type: text/csv; charset=UTF-8');
+		header('Content-Disposition: attachment; filename="' . $filename . '"');
+		header('Pragma: no-cache');
+		header('Expires: 0');
+
+		$out = fopen('php://output', 'w');
+		fwrite($out, "\xEF\xBB\xBF");
+
+		fputcsv($out, array('Laporan Rekapitulasi Kehadiran Siswa'));
+		fputcsv($out, array('Periode: ' . tanggal_indonesia($filters['tgl_mulai'], FALSE) . ' s.d. ' . tanggal_indonesia($filters['tgl_selesai'], FALSE)));
+		fputcsv($out, array('Filter Kelas: ' . ($filters['kelas_id'] > 0 ? $kelas_slug : 'Semua Kelas')));
+		fputcsv($out, array());
+		fputcsv($out, array('No', 'Nama Siswa', 'NIS', 'NISN', 'Kelas', 'Hadir Tepat', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Total Hari Kerja'));
+
+		$no = 1;
+		foreach ($rows as $r)
+		{
+			fputcsv($out, array(
+				$no++,
+				$this->_csv_cell($r->nama),
+				"'" . $r->nis,
+				$r->nisn ? "'" . $r->nisn : '',
+				'Kelas ' . $r->kelas_nama,
+				(int)$r->hadir,
+				(int)$r->terlambat,
+				(int)$r->izin,
+				(int)$r->sakit,
+				(int)$r->alpa,
+				(int)$r->total_hari_kerja,
 			));
 		}
 

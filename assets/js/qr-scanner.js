@@ -9,6 +9,7 @@ class QrCameraScanner {
 		this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
 		this.onScan = options.onScan || function() {};
 		this.onError = options.onError || function() {};
+		this.facingMode = options.facingMode || 'environment';
 		this.stream = null;
 		this.animationFrameId = null;
 		this.isActive = false;
@@ -24,8 +25,14 @@ class QrCameraScanner {
 		}
 	}
 
-	async start() {
-		if (this.isActive) return;
+	async start(customFacingMode) {
+		if (this.isActive) {
+			this.stop();
+		}
+
+		if (customFacingMode) {
+			this.facingMode = customFacingMode;
+		}
 
 		// Cek ketersediaan getUserMedia
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -34,11 +41,11 @@ class QrCameraScanner {
 		}
 
 		try {
-			// Prioritaskan kamera belakang (environment) di HP
+			// Prioritaskan kamera yang dipilih (environment atau user)
 			const constraints = {
 				audio: false,
 				video: {
-					facingMode: { ideal: 'environment' },
+					facingMode: { ideal: this.facingMode },
 					width: { ideal: 1280 },
 					height: { ideal: 720 }
 				}
@@ -58,6 +65,12 @@ class QrCameraScanner {
 			this.stop();
 			this.onError(err);
 		}
+	}
+
+	async switchCamera() {
+		this.facingMode = (this.facingMode === 'environment') ? 'user' : 'environment';
+		this.stop();
+		await this.start();
 	}
 
 	stop() {

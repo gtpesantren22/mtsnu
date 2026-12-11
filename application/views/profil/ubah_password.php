@@ -7,7 +7,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * Sesuai Bagian 11 & 12 ATURAN_INDUK.md:
  * - Avatar 96 px dan tombol Ganti Foto yang membuka modal sm (untuk Guru & Kepala Sekolah).
  * - Modal sm berisi: pratinjau, pilih file atau kamera, Simpan, Hapus foto.
- * - Tombol Keluar untuk Guru dan Kepala Sekolah.
+ * - Tombol Keluar hanya ada di top bar sesuai aturan satu tombol per layout.
  */
 ?>
 
@@ -110,24 +110,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 			</div>
 		</form>
 	</div>
-
-	<!-- Kartu 3: Tombol Keluar (Dipindahkan ke Halaman Profil Sesuai Aturan Induk) -->
-	<?php if (in_array($role, array('guru', 'kepsek'))): ?>
-		<div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-card">
-			<div class="flex items-center justify-between gap-3">
-				<div>
-					<h3 class="text-sm font-bold text-[#0F172A] leading-tight">Keluar Aplikasi</h3>
-					<p class="text-xs text-[#475569] mt-0.5">Akhiri sesi penggunaan pada perangkat ini</p>
-				</div>
-				<button type="button"
-				   onclick="uiOpenModal('modal-konfirmasi-logout')"
-				   class="h-11 px-4 inline-flex items-center justify-center font-bold text-xs sm:text-sm rounded-xl bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition focus:outline-none focus:ring-2 focus:ring-red-500 flex-shrink-0 cursor-pointer">
-					<?php echo ui_icon('logout', 'w-4 h-4 mr-1.5 text-red-600'); ?>
-					<span>Keluar</span>
-				</button>
-			</div>
-		</div>
-	<?php endif; ?>
 
 </div>
 

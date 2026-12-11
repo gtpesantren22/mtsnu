@@ -204,13 +204,28 @@ class Siswa_model extends CI_Model {
 	}
 
 	/**
-	 * Tambah data siswa baru
+	 * Tambah data siswa baru (otomatis menghasilkan qr_id UUID v4 jika belum diisi)
 	 *
 	 * @param array $data
 	 * @return int ID siswa baru
 	 */
 	public function insert($data)
 	{
+		if (empty($data['qr_id']))
+		{
+			if (function_exists('generate_uuid_v4'))
+			{
+				$data['qr_id'] = generate_uuid_v4();
+			}
+			else
+			{
+				$uuid_bytes = random_bytes(16);
+				$uuid_bytes[6] = chr(ord($uuid_bytes[6]) & 0x0f | 0x40);
+				$uuid_bytes[8] = chr(ord($uuid_bytes[8]) & 0x3f | 0x80);
+				$data['qr_id'] = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($uuid_bytes), 4));
+			}
+		}
+
 		if ( ! isset($data['dibuat_pada']))
 		{
 			$data['dibuat_pada'] = date('Y-m-d H:i:s');
@@ -218,6 +233,62 @@ class Siswa_model extends CI_Model {
 
 		$this->db->insert('siswa', $data);
 		return $this->db->insert_id();
+	}
+
+	/**
+	 * Ambil daftar siswa aktif untuk pembuatan kode QR kolektif (ZIP)
+	 * Mengikuti filter kelas dan tahun pelajaran yang aktif.
+	 * Jika tanpa filter, ambil seluruh siswa dengan status = 'aktif'.
+	 *
+	 * @param int $tp_id
+	 * @param int $kelas_id
+	 * @return array
+	 */
+	public function get_active_students_for_qr($tp_id = 0, $kelas_id = 0)
+	{
+		$this->db->select("
+			s.id,
+			s.nama,
+			s.nis,
+			s.nisn,
+			s.qr_id,
+			s.status,
+			(SELECT k.nama
+			 FROM kelas_siswa ks
+			 JOIN kelas k ON k.id = ks.kelas_id
+			 WHERE ks.siswa_id = s.id
+			   AND ks.status = 'aktif'
+			   AND (ks.tgl_keluar IS NULL OR ks.tgl_keluar >= CURDATE())
+			 ORDER BY ks.id DESC LIMIT 1) AS kelas_nama
+		", FALSE);
+
+		$this->db->from('siswa s');
+		$this->db->where('s.status', 'aktif');
+
+		if ($kelas_id > 0)
+		{
+			$this->db->where("EXISTS (
+				SELECT 1 FROM kelas_siswa ks_flt
+				WHERE ks_flt.siswa_id = s.id
+				  AND ks_flt.kelas_id = " . (int)$kelas_id . "
+				  AND ks_flt.status = 'aktif'
+				  AND (ks_flt.tgl_keluar IS NULL OR ks_flt.tgl_keluar >= CURDATE())
+			)", NULL, FALSE);
+		}
+		elseif ($tp_id > 0)
+		{
+			$this->db->where("EXISTS (
+				SELECT 1 FROM kelas_siswa ks_tp
+				JOIN kelas k_tp ON k_tp.id = ks_tp.kelas_id
+				WHERE ks_tp.siswa_id = s.id
+				  AND k_tp.tahun_pelajaran_id = " . (int)$tp_id . "
+				  AND ks_tp.status = 'aktif'
+				  AND (ks_tp.tgl_keluar IS NULL OR ks_tp.tgl_keluar >= CURDATE())
+			)", NULL, FALSE);
+		}
+
+		$this->db->order_by('s.nama', 'ASC');
+		return $this->db->get()->result();
 	}
 
 	/**

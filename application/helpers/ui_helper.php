@@ -43,6 +43,9 @@ if ( ! function_exists('ui_icon'))
 			'edit' => '<path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />',
 			'printer' => '<path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />',
 			'download' => '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />',
+			'refresh' => '<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />',
+			'chat' => '<path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />',
+			'send' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />',
 		);
 
 		$path = isset($icons[$name]) ? $icons[$name] : $icons['alert-circle'];
@@ -438,6 +441,16 @@ if ( ! function_exists('ui_get_admin_menu'))
 				),
 			),
 			array(
+				'title' => 'Kehadiran Siswa',
+				'icon'  => 'qr',
+				'children' => array(
+					array('title' => 'Terminal Scan',      'url' => 'admin/terminal-scan'),
+					array('title' => 'Harian',             'url' => 'admin/kehadiran-siswa'),
+					array('title' => 'Rekapitulasi',       'url' => 'admin/rekap-siswa'),
+					array('title' => 'Riwayat Notifikasi', 'url' => 'admin/notifikasi-wa'),
+				),
+			),
+			array(
 				'title' => 'Rekapitulasi',
 				'icon'  => 'history',
 				'children' => array(
@@ -546,3 +559,84 @@ if ( ! function_exists('ui_avatar'))
 		), TRUE);
 	}
 }
+
+if ( ! function_exists('generate_uuid_v4'))
+{
+	/**
+	 * Menghasilkan UUID v4 acak berbasis kriptografi aman (random_bytes)
+	 * Format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx (36 karakter)
+	 * Sesuai RFC 4122
+	 *
+	 * @return string
+	 */
+	function generate_uuid_v4()
+	{
+		$data = random_bytes(16);
+		$data[6] = chr(ord($data[6]) & 0x0f | 0x40); // versi 4
+		$data[8] = chr(ord($data[8]) & 0x3f | 0x80); // varian RFC 4122
+		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+	}
+}
+
+if ( ! function_exists('format_qr_siswa_filename'))
+{
+	/**
+	 * Format nama berkas QR Siswa: nama_nisn.png
+	 * Aturan: huruf kecil, spasi menjadi garis bawah, karakter selain huruf, angka,
+	 * dan garis bawah dibuang. Pakai NIS jika NISN kosong.
+	 *
+	 * @param string $nama
+	 * @param string|null $nisn
+	 * @param string|null $nis
+	 * @return string Nama berkas tanpa ekstensi
+	 */
+	function format_qr_siswa_filename($nama, $nisn = '', $nis = '')
+	{
+		$identifier = ! empty($nisn) ? trim((string)$nisn) : trim((string)$nis);
+		$combined = trim((string)$nama) . '_' . $identifier;
+
+		// 1. Ubah ke huruf kecil
+		$clean = function_exists('mb_strtolower') ? mb_strtolower($combined, 'UTF-8') : strtolower($combined);
+
+		// 2. Ubah spasi dan tanda minus menjadi garis bawah
+		$clean = str_replace(array(' ', '-'), '_', $clean);
+
+		// 3. Buang semua karakter selain huruf a-z, angka 0-9, dan garis bawah (_)
+		$clean = preg_replace('/[^a-z0-9_]/', '', $clean);
+
+		// 4. Bersihkan garis bawah ganda berurutan
+		$clean = preg_replace('/_+/', '_', $clean);
+		$clean = trim($clean, '_');
+
+		return $clean ? $clean : 'siswa_' . time();
+	}
+}
+
+if ( ! function_exists('ui_pagination'))
+{
+	/**
+	 * Komponen Pagination Terstandar (Memanggil partials/pagination)
+	 *
+	 * @param int $current_page Halaman saat ini
+	 * @param int $total_pages Total halaman
+	 * @param int $total_rows Total data
+	 * @param int $per_page Data per halaman
+	 * @param string $base_url URL dasar
+	 * @param array $query_params Parameter GET tambahan
+	 * @return string HTML pagination
+	 */
+	function ui_pagination($current_page, $total_pages, $total_rows, $per_page, $base_url = '', $query_params = array())
+	{
+		$CI =& get_instance();
+		return $CI->load->view('partials/pagination', array(
+			'current_page' => $current_page,
+			'total_pages'  => $total_pages,
+			'total_rows'   => $total_rows,
+			'per_page'     => $per_page,
+			'base_url'     => $base_url ?: current_url(),
+			'page_param'   => 'page',
+			'query_params' => $query_params,
+		), TRUE);
+	}
+}
+

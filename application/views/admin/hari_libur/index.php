@@ -85,7 +85,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 										<?php echo tanggal_indonesia($lb->tgl_mulai, FALSE); ?> &ndash; <?php echo tanggal_indonesia($lb->tgl_selesai, FALSE); ?>
 									<?php endif; ?>
 								</div>
-								<div class="text-[11px] text-[#475569] font-mono mt-0.5">
+								<div class="text-[11px] text-[#475569] mt-0.5">
 									<?php echo html_escape($lb->tgl_mulai); ?> <?php echo ($lb->tgl_mulai !== $lb->tgl_selesai) ? 's.d. ' . html_escape($lb->tgl_selesai) : ''; ?>
 								</div>
 							</td>

@@ -68,7 +68,7 @@ date_default_timezone_set('Asia/Jakarta');
 	{
 		include __DIR__ . '/environment.local.php';
 	}
-	define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development');
+	defined('ENVIRONMENT') OR define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development');
 
 /*
  *---------------------------------------------------------------

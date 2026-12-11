@@ -1,68 +1,90 @@
-.DS_Store
+# ==============================================================================
+# .gitignore - Aplikasi Absensi & Jurnal KBM MTs NU
+# Mode Whitelist: hanya folder & file produksi berikut yang masuk ke GitHub:
+#   - /application
+#   - /assets
+#   - /storage
+#   - /system
+#   - /uploads
+#   - index.php
+#   - .htaccess & .gitignore (proteksi root Apache & aturan git)
+# Semua file dan folder lain tetap berada di lokal saja.
+# ==============================================================================
 
+# 1. Abaikan semua file dan folder di root secara bawaan
+# ------------------------------------------------------------------------------
+/*
+
+# 2. Kecualikan hanya folder & file produksi yang diizinkan masuk GitHub
+# ------------------------------------------------------------------------------
+!/application/
+!/assets/
+!/storage/
+!/system/
+!/uploads/
+!/index.php
+!/.htaccess
+!/.gitignore
+
+# 3. Aturan pengecualian di dalam /application (rahasia lokal, cache, log)
+# ------------------------------------------------------------------------------
+application/config/*.local.php
 application/cache/*
 !application/cache/index.html
-
+!application/cache/.htaccess
 application/logs/*
 !application/logs/index.html
+!application/logs/.htaccess
 
-!application/*/.htaccess
-
-composer.lock
-tests/mocks/database/ci_test.sqlite
-
-user_guide_src/build/*
-user_guide_src/cilexer/build/*
-user_guide_src/cilexer/dist/*
-user_guide_src/cilexer/pycilexer.egg-info/*
-/vendor/
-
-# IDE Files
-#-------------------------
-/nbproject/
-.idea/*
-*.vscode/
-
-## Sublime Text cache files
-*.tmlanguage.cache
-*.tmPreferences.cache
-*.stTheme.cache
-*.sublime-workspace
-*.sublime-project
-/tests/tests/
-/tests/results/
-
-# Konfigurasi Lokal (Kredensial & Base URL)
-#-------------------------
-application/config/config.local.php
-application/config/database.local.php
-application/config/environment.local.php
-environment.local.php
-
-# Storage (Di luar akses publik)
-#-------------------------
+# 4. Aturan pengecualian di dalam /storage (pertahankan struktur & .htaccess saja)
+# ------------------------------------------------------------------------------
 storage/backup/*
 !storage/backup/index.html
+!storage/backup/.htaccess
+!storage/backup/.gitkeep
+
 storage/logs/*
 !storage/logs/index.html
+!storage/logs/.htaccess
+!storage/logs/.gitkeep
+
 storage/sessions/*
 !storage/sessions/index.html
+!storage/sessions/.htaccess
+!storage/sessions/.gitkeep
 
-# Uploads (Foto & Logo)
-#-------------------------
+# 5. Aturan pengecualian di dalam /uploads (abaikan unggahan pengguna, pertahankan .htaccess)
+# ------------------------------------------------------------------------------
+uploads/*.*
+!uploads/index.html
+!uploads/.htaccess
+
 uploads/guru/*
 !uploads/guru/index.html
 !uploads/guru/.htaccess
+!uploads/guru/.gitkeep
+
 uploads/logo/*
 !uploads/logo/index.html
 !uploads/logo/.htaccess
+!uploads/logo/.gitkeep
 
-# Node & Build Tooling
-#-------------------------
-node_modules/
-package-lock.json
-.npm/
+uploads/temp/*
+!uploads/temp/index.html
+!uploads/temp/.htaccess
+!uploads/temp/.gitkeep
 
-# Temporary
-powershell.cmd
-powershell.bat
+# 6. Abaikan berkas sampah OS/editor/temp/arsip di dalam folder yang diizinkan
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.zip
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+test_*.php
+check_*.php
+verify_*.php

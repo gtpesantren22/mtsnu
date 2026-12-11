@@ -1,0 +1,32 @@
+2026-11-26 10:46:59: 
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_0\mask_29_0.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155
+
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_1\mask_29_1.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155
+
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_2\mask_29_2.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155
+
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_3\mask_29_3.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155
+
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_4\mask_29_4.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155
+
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_5\mask_29_5.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155
+
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_6\mask_29_6.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155
+
+Warning: mkdir(): No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 154
+
+Warning: file_put_contents(C:\laragon\www\mtsnu\application\third_party\phpqrcode\cache\mask_7\mask_29_7.dat): Failed to open stream: No such file or directory in C:\laragon\www\mtsnu\application\third_party\phpqrcode\qrmask.php on line 155

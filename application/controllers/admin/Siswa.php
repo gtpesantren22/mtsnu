@@ -257,6 +257,176 @@ class Siswa extends Admin_Controller {
 	}
 
 	/**
+	 * Unduh gambar QR Code tunggal siswa dalam format PNG (400 x 400 px)
+	 * Akses: Admin Utama dan Admin.
+	 * Unduh satu siswa tidak dicatat di Activity_log.
+	 *
+	 * @param int $id ID siswa
+	 */
+	public function unduh_qr($id = 0)
+	{
+		$id = (int)$id;
+		$siswa = $this->siswa_model->get_by_id($id);
+		if ( ! $siswa)
+		{
+			$this->session->set_flashdata('error_msg', 'Data siswa tidak ditemukan.');
+			redirect('admin/siswa');
+			return;
+		}
+
+		// Pastikan qr_id terisi dengan UUID v4 unik
+		if (empty($siswa->qr_id))
+		{
+			$this->load->helper('ui');
+			$siswa->qr_id = function_exists('generate_uuid_v4') ? generate_uuid_v4() : bin2hex(random_bytes(16));
+			$this->siswa_model->update($siswa->id, array('qr_id' => $siswa->qr_id));
+		}
+
+		$this->load->helper('ui');
+		$filename = format_qr_siswa_filename($siswa->nama, $siswa->nisn, $siswa->nis) . '.png';
+
+		$this->load->library('qr_lib');
+		$this->qr_lib->download_png($siswa->qr_id, $filename);
+	}
+
+	/**
+	 * Unduh arsip ZIP kolektif berisi gambar QR Code seluruh siswa aktif (atau sesuai filter).
+	 * Akses: Admin Utama dan Admin.
+	 * Unduh ZIP dicatat di Activity_log.
+	 */
+	public function unduh_qr_zip()
+	{
+		// 1. Validasi ketersediaan pustaka ZipArchive di PHP server hosting
+		if ( ! class_exists('ZipArchive'))
+		{
+			$this->session->set_flashdata('error_msg', 'Ekstensi PHP ZipArchive tidak aktif pada server hosting ini. Silakan hubungi administrator hosting.');
+			redirect('admin/siswa');
+			return;
+		}
+
+		// 2. Baca filter tahun pelajaran dan kelas yang aktif saat ini
+		$tp_flt    = (int)$this->input->get('tp', TRUE);
+		$kelas_flt = (int)$this->input->get('kelas', TRUE);
+
+		// 3. Ambil data siswa aktif berdasarkan filter
+		$students = $this->siswa_model->get_active_students_for_qr($tp_flt, $kelas_flt);
+		if (empty($students))
+		{
+			$this->session->set_flashdata('warning_msg', 'Tidak ada data siswa aktif yang ditemukan untuk filter yang dipilih.');
+			$back_query = array();
+			if ($tp_flt > 0) $back_query['tp'] = $tp_flt;
+			if ($kelas_flt > 0) $back_query['kelas'] = $kelas_flt;
+			redirect('admin/siswa' . ( ! empty($back_query) ? '?' . http_build_query($back_query) : ''));
+			return;
+		}
+
+		// 4. Tentukan nama berkas ZIP: qr_siswa_[kelas atau semua]_[tanggal].zip
+		$label_kelas = 'semua';
+		if ($kelas_flt > 0)
+		{
+			$kelas_info = $this->kelas_model->get_by_id($kelas_flt);
+			if ($kelas_info && ! empty($kelas_info->nama))
+			{
+				$label_kelas = strtolower(trim($kelas_info->nama));
+				$label_kelas = preg_replace('/[^a-z0-9_]/', '_', str_replace(' ', '_', $label_kelas));
+				$label_kelas = trim(preg_replace('/_+/', '_', $label_kelas), '_');
+			}
+		}
+		$zip_filename = 'qr_siswa_' . $label_kelas . '_' . date('Y-m-d') . '.zip';
+
+		// 5. Cegah timeout untuk proses kolektif
+		@set_time_limit(300);
+
+		// 6. Buat berkas sementara di storage/logs atau direktori sementara sistem
+		$temp_dir = FCPATH . 'storage' . DIRECTORY_SEPARATOR . 'logs' . DIRECTORY_SEPARATOR;
+		if ( ! is_dir($temp_dir) || ! is_writable($temp_dir))
+		{
+			$temp_dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR;
+		}
+		$temp_zip = $temp_dir . 'qr_zip_' . uniqid() . '.zip';
+
+		$zip = new ZipArchive();
+		if ($zip->open($temp_zip, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE)
+		{
+			$this->session->set_flashdata('error_msg', 'Gagal membuat arsip ZIP di penyimpanan sementara server.');
+			redirect('admin/siswa');
+			return;
+		}
+
+		$this->load->library('qr_lib');
+		$this->load->helper('ui');
+
+		$used_names = array();
+		$success_count = 0;
+
+		foreach ($students as $s)
+		{
+			// Pastikan siswa memiliki qr_id unik
+			if (empty($s->qr_id))
+			{
+				$s->qr_id = function_exists('generate_uuid_v4') ? generate_uuid_v4() : bin2hex(random_bytes(16));
+				$this->siswa_model->update($s->id, array('qr_id' => $s->qr_id));
+			}
+
+			// Format nama berkas: nama_nisn.png (pakai NIS jika NISN kosong)
+			$base_name = format_qr_siswa_filename($s->nama, $s->nisn, $s->nis);
+
+			// Berikan penomoran akhiran jika terdapat nama kembar di dalam ZIP
+			if (isset($used_names[$base_name]))
+			{
+				$used_names[$base_name]++;
+				$entry_name = $base_name . '_' . $used_names[$base_name] . '.png';
+			}
+			else
+			{
+				$used_names[$base_name] = 1;
+				$entry_name = $base_name . '.png';
+			}
+
+			// Hasilkan binary PNG QR Code 400x400 px
+			$png_data = $this->qr_lib->generate_png_binary($s->qr_id);
+			if ($png_data !== FALSE)
+			{
+				$zip->addFromString($entry_name, $png_data);
+				$success_count++;
+			}
+		}
+
+		$zip->close();
+
+		if ( ! file_exists($temp_zip) || filesize($temp_zip) === 0)
+		{
+			@unlink($temp_zip);
+			$this->session->set_flashdata('error_msg', 'Berkas ZIP gagal disimpan atau tidak memiliki isi.');
+			redirect('admin/siswa');
+			return;
+		}
+
+		// 7. Catat aksi unduh ZIP ke Activity_log
+		$this->activity_log->log('unduh_zip_qr', 'siswa', "Mengunduh arsip ZIP QR Siswa: {$zip_filename} ({$success_count} berkas QR).");
+
+		// 8. Kirim file ZIP ke pengguna dan hapus berkas sementara setelah pengiriman
+		$filesize = filesize($temp_zip);
+		header('Content-Description: File Transfer');
+		header('Content-Type: application/zip');
+		header('Content-Disposition: attachment; filename="' . $zip_filename . '"');
+		header('Content-Transfer-Encoding: binary');
+		header('Expires: 0');
+		header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+		header('Pragma: public');
+		header('Content-Length: ' . $filesize);
+
+		while (ob_get_level() > 0)
+		{
+			ob_end_clean();
+		}
+
+		readfile($temp_zip);
+		@unlink($temp_zip);
+		exit;
+	}
+
+	/**
 	 * Validasi format tanggal YYYY-MM-DD dan keabsahan kalender
 	 *
 	 * @param string $date_str
