@@ -156,3 +156,4 @@ $sisa_belum         = max(0, count($daftar_belum_all) - count($daftar_belum_shor
 		<p class="text-3xl font-bold text-[#0F172A]"><?php echo (int)$total_user; ?></p>
 	</div>
 </div>
+<!-- Terminal OK -->

@@ -160,7 +160,7 @@ class Fonnte_lib {
 	 * @param array $post_fields
 	 * @return array ['ok' => bool, 'unreachable' => bool, 'http_code' => int, 'data' => array|null, 'error' => string]
 	 */
-	private function _request($url, $token, $post_fields = array())
+	protected function _request($url, $token, $post_fields = array())
 	{
 		if ( ! function_exists('curl_init'))
 		{
@@ -347,6 +347,42 @@ class Fonnte_lib {
 			);
 		}
 
+		$device = $this->check_device($token);
+		if ( ! empty($device['unreachable']))
+		{
+			return array(
+				'success'     => FALSE,
+				'connected'   => FALSE,
+				'unreachable' => TRUE,
+				'qr_base64'   => '',
+				'reason'      => $device['reason'],
+			);
+		}
+
+		if (empty($device['success']))
+		{
+			return array(
+				'success'     => FALSE,
+				'connected'   => FALSE,
+				'unreachable' => FALSE,
+				'qr_base64'   => '',
+				'reason'      => $device['reason'],
+			);
+		}
+
+		if ( ! empty($device['connected']))
+		{
+			return array(
+				'success'     => TRUE,
+				'connected'   => TRUE,
+				'unreachable' => FALSE,
+				'qr_base64'   => '',
+				'reason'      => 'Perangkat WhatsApp sudah terhubung.',
+			);
+		}
+
+		$device_number = trim((string)($device['device_number'] ?? ''));
+
 		$res = $this->_request(self::URL_QR, $token, array('type' => 'qr'));
 		if ( ! $res['ok'])
 		{
@@ -359,15 +395,28 @@ class Fonnte_lib {
 			);
 		}
 
-		$data = $res['data'];
+		$data = is_array($res['data']) ? $res['data'] : array();
+
+		// Sebagian endpoint Fonnte mewajibkan parameter whatsapp saat meminta QR
+		if (empty($data['url']) && $device_number !== '')
+		{
+			$retry_res = $this->_request(self::URL_QR, $token, array(
+				'type'     => 'qr',
+				'whatsapp' => $device_number,
+			));
+			if ($retry_res['ok'] && is_array($retry_res['data']) && ( ! empty($retry_res['data']['url']) || ! empty($retry_res['data']['reason'])))
+			{
+				$data = $retry_res['data'];
+			}
+		}
 
 		// Sesuai dokumentasi Fonnte /qr:
 		// Belum terhubung: {"status": true, "url": "<base64_png>"}
 		// Sudah terhubung: {"status": false, "reason": "device already connect"}
-		if ( ! empty($data['status']) && ! empty($data['url']))
+		if ( ! empty($data['url']))
 		{
 			$qr_raw = trim((string)$data['url']);
-			if (strpos($qr_raw, 'data:image/') !== 0)
+			if (strpos($qr_raw, 'data:image/') !== 0 && ! preg_match('#^https?://#i', $qr_raw))
 			{
 				$qr_raw = 'data:image/png;base64,' . $qr_raw;
 			}
@@ -382,15 +431,23 @@ class Fonnte_lib {
 		}
 
 		$raw_reason = strtolower(trim((string)($data['reason'] ?? '')));
-		if (strpos($raw_reason, 'already connect') !== FALSE || strpos($raw_reason, 'connected') !== FALSE)
+		if (
+			strpos($raw_reason, 'already connect') !== FALSE
+			&& strpos($raw_reason, 'disconnect') === FALSE
+			&& strpos($raw_reason, 'not connect') === FALSE
+		)
 		{
-			return array(
-				'success'     => TRUE,
-				'connected'   => TRUE,
-				'unreachable' => FALSE,
-				'qr_base64'   => '',
-				'reason'      => 'Perangkat WhatsApp sudah terhubung.',
-			);
+			$recheck = $this->check_device($token);
+			if ( ! empty($recheck['connected']))
+			{
+				return array(
+					'success'     => TRUE,
+					'connected'   => TRUE,
+					'unreachable' => FALSE,
+					'qr_base64'   => '',
+					'reason'      => 'Perangkat WhatsApp sudah terhubung.',
+				);
+			}
 		}
 
 		$reason_msg = 'Gagal mengambil QR Code dari Fonnte.';
@@ -400,7 +457,7 @@ class Fonnte_lib {
 		}
 		elseif ($raw_reason !== '')
 		{
-			$reason_msg = 'Fonnte: ' . (string)$data['reason'];
+			$reason_msg = 'Fonnte: ' . strip_tags((string)$data['reason']);
 		}
 
 		return array(

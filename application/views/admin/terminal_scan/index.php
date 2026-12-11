@@ -1,5 +1,5 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
 /**
  * View: Terminal Scan Kehadiran Siswa
@@ -17,8 +17,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 $institution = isset($institution) ? $institution : 'MTs Nahdlatul Ulama';
 $institution_logo = isset($institution_logo) ? $institution_logo : '';
-?><!DOCTYPE html>
+?>
+<!DOCTYPE html>
 <html lang="id" class="h-full">
+
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -30,7 +32,8 @@ $institution_logo = isset($institution_logo) ? $institution_logo : '';
 	<script src="<?php echo base_url('assets/js/qr-scanner.js?v=2.0'); ?>"></script>
 
 	<style>
-		html, body {
+		html,
+		body {
 			height: 100%;
 			height: 100dvh;
 			overflow: hidden;
@@ -45,10 +48,21 @@ $institution_logo = isset($institution_logo) ? $institution_logo : '';
 
 		/* Garis laser pemindai */
 		@keyframes scanLaser {
-			0% { top: 6%; opacity: 0.3; }
-			50% { opacity: 1; }
-			100% { top: 94%; opacity: 0.3; }
+			0% {
+				top: 6%;
+				opacity: 0.3;
+			}
+
+			50% {
+				opacity: 1;
+			}
+
+			100% {
+				top: 94%;
+				opacity: 0.3;
+			}
 		}
+
 		.scan-laser-line {
 			animation: scanLaser 2.2s ease-in-out infinite alternate;
 		}
@@ -57,12 +71,21 @@ $institution_logo = isset($institution_logo) ? $institution_logo : '';
 		.panel-pop {
 			animation: panelPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 		}
+
 		@keyframes panelPop {
-			0% { opacity: 0; transform: scale(0.92); }
-			100% { opacity: 1; transform: scale(1); }
+			0% {
+				opacity: 0;
+				transform: scale(0.92);
+			}
+
+			100% {
+				opacity: 1;
+				transform: scale(1);
+			}
 		}
 	</style>
 </head>
+
 <body class="relative flex flex-col justify-between font-sans antialiased select-none">
 
 	<!-- ==============================================================
@@ -100,10 +123,10 @@ $institution_logo = isset($institution_logo) ? $institution_logo : '';
 			<!-- Tombol Ikon Kecil: Ganti Kamera (Depan / Belakang) -->
 			<?php if ($can_scan): ?>
 				<button type="button"
-						id="btn-switch-cam"
-						onclick="handleSwitchCamera()"
-						class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 border border-slate-700 flex items-center justify-center transition shadow-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
-						title="Ganti Kamera (Kamera Depan / Belakang)">
+					id="btn-switch-cam"
+					onclick="handleSwitchCamera()"
+					class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 border border-slate-700 flex items-center justify-center transition shadow-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
+					title="Ganti Kamera (Kamera Depan / Belakang)">
 					<!-- Ikon Ganti Kamera -->
 					<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -113,8 +136,8 @@ $institution_logo = isset($institution_logo) ? $institution_logo : '';
 
 			<!-- Tombol Dashboard Admin -->
 			<a href="<?php echo site_url('admin/dashboard'); ?>"
-			   class="h-9 sm:h-10 px-3 sm:px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition"
-			   title="Kembali ke Dashboard Admin">
+				class="h-9 sm:h-10 px-3 sm:px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition"
+				title="Kembali ke Dashboard Admin">
 				<?php echo ui_icon('home', 'w-4 h-4'); ?>
 				<span class="hidden md:inline">Dashboard</span>
 			</a>
@@ -241,248 +264,256 @@ $institution_logo = isset($institution_logo) ? $institution_logo : '';
 	     5. LOGIKA SCRIPT CLIENT-SIDE
 	     ============================================================== -->
 	<script>
-	// Konfigurasi CSRF Token
-	let csrfName = '<?php echo $this->security->get_csrf_token_name(); ?>';
-	let csrfHash = '<?php echo $this->security->get_csrf_hash(); ?>';
-	const endpointProses = '<?php echo site_url("admin/terminal-scan/proses"); ?>';
-	const endpointNotif  = '<?php echo site_url("admin/terminal-scan/proses-notifikasi"); ?>';
+		// Konfigurasi CSRF Token
+		let csrfName = '<?php echo $this->security->get_csrf_token_name(); ?>';
+		let csrfHash = '<?php echo $this->security->get_csrf_hash(); ?>';
+		const endpointProses = '<?php echo site_url("admin/terminal-scan/proses"); ?>';
+		const endpointNotif = '<?php echo site_url("admin/terminal-scan/proses-notifikasi"); ?>';
 
-	// Pelacak scan berulang (QR sama tidak diproses ulang dalam 5 detik di klien)
-	const recentScans = {};
-	let scannerInstance = null;
-	let isProcessing = false;
-	let isNotifProcessing = false;
-	let activeNotifPromise = null;
-	let panelTimer = null;
+		// Pelacak scan berulang (QR sama tidak diproses ulang dalam 5 detik di klien)
+		const recentScans = {};
+		let scannerInstance = null;
+		let isProcessing = false;
+		let isNotifProcessing = false;
+		let activeNotifPromise = null;
+		let panelTimer = null;
 
-	// Inisialisasi Audio Chime Web Audio API (Zero File Eksternal)
-	function playChime(isSuccess) {
-		try {
-			const AudioContext = window.AudioContext || window.webkitAudioContext;
-			if (!AudioContext) return;
-			const ctx = new AudioContext();
+		// Inisialisasi Audio Chime Web Audio API (Zero File Eksternal)
+		function playChime(isSuccess) {
+			try {
+				const AudioContext = window.AudioContext || window.webkitAudioContext;
+				if (!AudioContext) return;
+				const ctx = new AudioContext();
 
-			if (isSuccess) {
-				// Dua nada tinggi harmonis untuk sukses
-				const now = ctx.currentTime;
-				const osc1 = ctx.createOscillator();
-				const gain1 = ctx.createGain();
-				osc1.type = 'sine';
-				osc1.frequency.setValueAtTime(587.33, now); // D5
-				osc1.frequency.setValueAtTime(880, now + 0.1); // A5
-				gain1.gain.setValueAtTime(0.15, now);
-				gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-				osc1.connect(gain1);
-				gain1.connect(ctx.destination);
-				osc1.start(now);
-				osc1.stop(now + 0.35);
+				if (isSuccess) {
+					// Dua nada tinggi harmonis untuk sukses
+					const now = ctx.currentTime;
+					const osc1 = ctx.createOscillator();
+					const gain1 = ctx.createGain();
+					osc1.type = 'sine';
+					osc1.frequency.setValueAtTime(587.33, now); // D5
+					osc1.frequency.setValueAtTime(880, now + 0.1); // A5
+					gain1.gain.setValueAtTime(0.15, now);
+					gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+					osc1.connect(gain1);
+					gain1.connect(ctx.destination);
+					osc1.start(now);
+					osc1.stop(now + 0.35);
+				} else {
+					// Nada rendah pendek untuk penolakan
+					const now = ctx.currentTime;
+					const osc = ctx.createOscillator();
+					const gain = ctx.createGain();
+					osc.type = 'sawtooth';
+					osc.frequency.setValueAtTime(220, now);
+					osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+					gain.gain.setValueAtTime(0.2, now);
+					gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+					osc.connect(gain);
+					gain.connect(ctx.destination);
+					osc.start(now);
+					osc.stop(now + 0.25);
+				}
+			} catch (e) {
+				// AudioContext opsional
+			}
+		}
+
+		// Jam Digital Header
+		function updateLiveClock() {
+			const clockEl = document.getElementById('live-clock');
+			if (!clockEl) return;
+			const now = new Date();
+			const h = String(now.getHours()).padStart(2, '0');
+			const m = String(now.getMinutes()).padStart(2, '0');
+			const s = String(now.getSeconds()).padStart(2, '0');
+			clockEl.textContent = `${h}:${m}:${s} WIB`;
+		}
+		setInterval(updateLiveClock, 1000);
+
+		// Ganti Kamera
+		function handleSwitchCamera() {
+			if (scannerInstance) {
+				scannerInstance.switchCamera();
+			}
+		}
+
+		// Tampilkan Panel Hasil Sukses
+		function showSuccessPanel(data) {
+			const panel = document.getElementById('panel-sukses');
+			const badgeTipe = document.getElementById('res-badge-tipe');
+			const badgeTerlambat = document.getElementById('res-badge-terlambat');
+			const namaEl = document.getElementById('res-nama');
+			const kelasEl = document.getElementById('res-kelas');
+			const jamEl = document.getElementById('res-jam');
+
+			badgeTipe.textContent = (data.tipe === 'Pulang') ? 'PRESENSI PULANG' : 'PRESENSI DATANG';
+			if (data.is_terlambat) {
+				badgeTerlambat.classList.remove('hidden');
 			} else {
-				// Nada rendah pendek untuk penolakan
-				const now = ctx.currentTime;
-				const osc = ctx.createOscillator();
-				const gain = ctx.createGain();
-				osc.type = 'sawtooth';
-				osc.frequency.setValueAtTime(220, now);
-				osc.frequency.linearRampToValueAtTime(160, now + 0.25);
-				gain.gain.setValueAtTime(0.2, now);
-				gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-				osc.connect(gain);
-				gain.connect(ctx.destination);
-				osc.start(now);
-				osc.stop(now + 0.25);
-			}
-		} catch (e) {
-			// AudioContext opsional
-		}
-	}
-
-	// Jam Digital Header
-	function updateLiveClock() {
-		const clockEl = document.getElementById('live-clock');
-		if (!clockEl) return;
-		const now = new Date();
-		const h = String(now.getHours()).padStart(2, '0');
-		const m = String(now.getMinutes()).padStart(2, '0');
-		const s = String(now.getSeconds()).padStart(2, '0');
-		clockEl.textContent = `${h}:${m}:${s} WIB`;
-	}
-	setInterval(updateLiveClock, 1000);
-
-	// Ganti Kamera
-	function handleSwitchCamera() {
-		if (scannerInstance) {
-			scannerInstance.switchCamera();
-		}
-	}
-
-	// Tampilkan Panel Hasil Sukses
-	function showSuccessPanel(data) {
-		const panel = document.getElementById('panel-sukses');
-		const badgeTipe = document.getElementById('res-badge-tipe');
-		const badgeTerlambat = document.getElementById('res-badge-terlambat');
-		const namaEl = document.getElementById('res-nama');
-		const kelasEl = document.getElementById('res-kelas');
-		const jamEl = document.getElementById('res-jam');
-
-		badgeTipe.textContent = (data.tipe === 'Pulang') ? 'PRESENSI PULANG' : 'PRESENSI DATANG';
-		if (data.is_terlambat) {
-			badgeTerlambat.classList.remove('hidden');
-		} else {
-			badgeTerlambat.classList.add('hidden');
-		}
-
-		namaEl.textContent = data.nama || '-';
-		kelasEl.textContent = data.kelas || '-';
-		jamEl.textContent = data.jam || '--:--';
-
-		panel.classList.remove('hidden');
-		playChime(true);
-
-		clearTimeout(panelTimer);
-		panelTimer = setTimeout(() => {
-			panel.classList.add('hidden');
-			isProcessing = false;
-			if (scannerInstance) scannerInstance.resume();
-		}, 2000);
-	}
-
-	// Tampilkan Panel Hasil Gagal
-	function showErrorPanel(message) {
-		const panel = document.getElementById('panel-gagal');
-		const pesanEl = document.getElementById('res-gagal-pesan');
-
-		pesanEl.textContent = message || 'Pemindaian ditolak.';
-		panel.classList.remove('hidden');
-		playChime(false);
-
-		clearTimeout(panelTimer);
-		panelTimer = setTimeout(() => {
-			panel.classList.add('hidden');
-			isProcessing = false;
-			if (scannerInstance) scannerInstance.resume();
-		}, 2000);
-	}
-
-	// Pemrosesan QR Code yang Terpindai
-	async function handleScan(qrString) {
-		if (isProcessing) return;
-
-		const trimmedQr = (qrString || '').trim();
-		if (!trimmedQr) return;
-
-		// 1. Batasi QR yang sama agar tidak diproses ulang dalam 5 detik di sisi klien
-		const now = Date.now();
-		if (recentScans[trimmedQr] && (now - recentScans[trimmedQr] < 5000)) {
-			return;
-		}
-		recentScans[trimmedQr] = now;
-
-		isProcessing = true;
-		if (scannerInstance) scannerInstance.pause();
-
-		try {
-			// Tunggu sebentar bila pemroses antrean latar sedang berjalan agar CSRF token selalu sinkron
-			if (isNotifProcessing && activeNotifPromise) {
-				try { await activeNotifPromise; } catch (e) {}
+				badgeTerlambat.classList.add('hidden');
 			}
 
-			// Siapkan payload POST dengan CSRF token
-			const formData = new FormData();
-			formData.append(csrfName, csrfHash);
-			formData.append('qr_code', trimmedQr);
+			namaEl.textContent = data.nama || '-';
+			kelasEl.textContent = data.kelas || '-';
+			jamEl.textContent = data.jam || '--:--';
 
-			const response = await fetch(endpointProses, {
-				method: 'POST',
-				headers: {
-					'X-Requested-With': 'XMLHttpRequest'
-				},
-				body: formData
-			});
+			panel.classList.remove('hidden');
+			playChime(true);
 
-			const result = await response.json();
-
-			// Perbarui CSRF Token dari balasan server
-			if (result.csrf_token) {
-				csrfHash = result.csrf_token;
-			}
-			if (result.csrf_name) {
-				csrfName = result.csrf_name;
-			}
-
-			if (result.success) {
-				showSuccessPanel(result);
-			} else {
-				showErrorPanel(result.message || 'Presensi gagal dicatat.');
-			}
-		} catch (err) {
-			console.error('Kesalahan kirim scan:', err);
-			showErrorPanel('Gagal terhubung ke server terminal.');
-		}
-	}
-
-	// Inisialisasi Scanner Kamera saat Halaman Dimuat
-	<?php if ($can_scan): ?>
-	document.addEventListener('DOMContentLoaded', function() {
-		const videoEl = document.getElementById('scanner-video');
-		const errorBanner = document.getElementById('camera-error-banner');
-
-		// Validasi Protokol HTTPS
-		if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-			if (errorBanner) {
-				errorBanner.textContent = 'Akses kamera wajib menggunakan koneksi aman (HTTPS).';
-				errorBanner.classList.remove('hidden');
-			}
-			return;
+			clearTimeout(panelTimer);
+			panelTimer = setTimeout(() => {
+				panel.classList.add('hidden');
+				isProcessing = false;
+				if (scannerInstance) scannerInstance.resume();
+			}, 2000);
 		}
 
-		if (typeof QrCameraScanner === 'function' && videoEl) {
-			scannerInstance = new QrCameraScanner({
-				video: videoEl,
-				facingMode: 'environment',
-				onScan: function(code) {
-					handleScan(code);
-				},
-				onError: function(err) {
-					console.warn('Camera scanner error:', err);
+		// Tampilkan Panel Hasil Gagal
+		function showErrorPanel(message) {
+			const panel = document.getElementById('panel-gagal');
+			const pesanEl = document.getElementById('res-gagal-pesan');
+
+			pesanEl.textContent = message || 'Pemindaian ditolak.';
+			panel.classList.remove('hidden');
+			playChime(false);
+
+			clearTimeout(panelTimer);
+			panelTimer = setTimeout(() => {
+				panel.classList.add('hidden');
+				isProcessing = false;
+				if (scannerInstance) scannerInstance.resume();
+			}, 2000);
+		}
+
+		// Pemrosesan QR Code yang Terpindai
+		async function handleScan(qrString) {
+			if (isProcessing) return;
+
+			const trimmedQr = (qrString || '').trim();
+			if (!trimmedQr) return;
+
+			// 1. Batasi QR yang sama agar tidak diproses ulang dalam 5 detik di sisi klien
+			const now = Date.now();
+			if (recentScans[trimmedQr] && (now - recentScans[trimmedQr] < 5000)) {
+				return;
+			}
+			recentScans[trimmedQr] = now;
+
+			isProcessing = true;
+			if (scannerInstance) scannerInstance.pause();
+
+			try {
+				// Tunggu sebentar bila pemroses antrean latar sedang berjalan agar CSRF token selalu sinkron
+				if (isNotifProcessing && activeNotifPromise) {
+					try {
+						await activeNotifPromise;
+					} catch (e) {}
+				}
+
+				// Siapkan payload POST dengan CSRF token
+				const formData = new FormData();
+				formData.append(csrfName, csrfHash);
+				formData.append('qr_code', trimmedQr);
+
+				const response = await fetch(endpointProses, {
+					method: 'POST',
+					headers: {
+						'X-Requested-With': 'XMLHttpRequest'
+					},
+					body: formData
+				});
+
+				const result = await response.json();
+
+				// Perbarui CSRF Token dari balasan server
+				if (result.csrf_token) {
+					csrfHash = result.csrf_token;
+				}
+				if (result.csrf_name) {
+					csrfName = result.csrf_name;
+				}
+
+				if (result.success) {
+					showSuccessPanel(result);
+				} else {
+					showErrorPanel(result.message || 'Presensi gagal dicatat.');
+				}
+			} catch (err) {
+				console.error('Kesalahan kirim scan:', err);
+				showErrorPanel('Gagal terhubung ke server terminal.');
+			}
+		}
+
+		// Inisialisasi Scanner Kamera saat Halaman Dimuat
+		<?php if ($can_scan): ?>
+			document.addEventListener('DOMContentLoaded', function() {
+				const videoEl = document.getElementById('scanner-video');
+				const errorBanner = document.getElementById('camera-error-banner');
+
+				// Validasi Protokol HTTPS
+				if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
 					if (errorBanner) {
-						errorBanner.textContent = 'Akses kamera tidak diizinkan atau tidak ditemukan pada perangkat ini.';
+						errorBanner.textContent = 'Akses kamera wajib menggunakan koneksi aman (HTTPS).';
 						errorBanner.classList.remove('hidden');
 					}
+					return;
+				}
+
+				if (typeof QrCameraScanner === 'function' && videoEl) {
+					scannerInstance = new QrCameraScanner({
+						video: videoEl,
+						facingMode: 'environment',
+						onScan: function(code) {
+							handleScan(code);
+						},
+						onError: function(err) {
+							console.warn('Camera scanner error:', err);
+							if (errorBanner) {
+								errorBanner.textContent = 'Akses kamera tidak diizinkan atau tidak ditemukan pada perangkat ini.';
+								errorBanner.classList.remove('hidden');
+							}
+						}
+					});
+
+					scannerInstance.start();
 				}
 			});
+		<?php endif; ?>
 
-			scannerInstance.start();
+		// Pemicu latar belakang pemroses antrean notifikasi WA setiap 5 detik tanpa mengubah tampilan terminal
+		function triggerBackgroundNotif() {
+			if (isProcessing || isNotifProcessing) return;
+
+			isNotifProcessing = true;
+			const formData = new FormData();
+			formData.append(csrfName, csrfHash);
+
+			activeNotifPromise = fetch(endpointNotif, {
+					method: 'POST',
+					headers: {
+						'X-Requested-With': 'XMLHttpRequest'
+					},
+					body: formData
+				})
+				.then(function(r) {
+					return r.json();
+				})
+				.then(function(result) {
+					if (result && result.csrf_token) csrfHash = result.csrf_token;
+					if (result && result.csrf_name) csrfName = result.csrf_name;
+				})
+				.catch(function() {
+					// Abaikan kegagalan jaringan latar agar terminal tetap berjalan normal
+				})
+				.finally(function() {
+					isNotifProcessing = false;
+					activeNotifPromise = null;
+				});
 		}
-	});
-	<?php endif; ?>
-
-	// Pemicu latar belakang pemroses antrean notifikasi WA setiap 5 detik tanpa mengubah tampilan terminal
-	function triggerBackgroundNotif() {
-		if (isProcessing || isNotifProcessing) return;
-
-		isNotifProcessing = true;
-		const formData = new FormData();
-		formData.append(csrfName, csrfHash);
-
-		activeNotifPromise = fetch(endpointNotif, {
-			method: 'POST',
-			headers: { 'X-Requested-With': 'XMLHttpRequest' },
-			body: formData
-		})
-		.then(function(r) { return r.json(); })
-		.then(function(result) {
-			if (result && result.csrf_token) csrfHash = result.csrf_token;
-			if (result && result.csrf_name) csrfName = result.csrf_name;
-		})
-		.catch(function() {
-			// Abaikan kegagalan jaringan latar agar terminal tetap berjalan normal
-		})
-		.finally(function() {
-			isNotifProcessing = false;
-			activeNotifPromise = null;
-		});
-	}
-	setInterval(triggerBackgroundNotif, 5000);
+		setInterval(triggerBackgroundNotif, 5000);
 	</script>
 </body>
+
 </html>
+<!-- terminal OK -->

@@ -1023,12 +1023,7 @@ function loadWaQr(showSpinner) {
 				waStatusTimer = null;
 			}
 			stopWaQrRefreshOnly();
-			updateWaStatusIndicator({
-				status_key: 'connected',
-				status_label: 'Terhubung',
-				connected: true,
-				reason: 'Perangkat WhatsApp terhubung.'
-			});
+			fetchWaStatus(false);
 			return;
 		}
 
