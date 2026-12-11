@@ -83,9 +83,13 @@ class Notifikasi_lib {
 			$ket    = ($tujuan === NULL) ? 'Nomor WhatsApp ibu dan bapak kosong atau tidak valid.' : NULL;
 
 			$row = array(
+				'kategori'         => 'siswa',
+				'penerima'         => 'wali',
 				'absensi_siswa_id' => $absensi_siswa_id,
 				'siswa_id'         => (int)$detail->siswa_id,
 				'jenis'            => $jenis,
+				'tanggal_rekap'    => NULL,
+				'bagian'           => NULL,
 				'tujuan'           => $tujuan,
 				'isi_pesan'        => $isi_pesan,
 				'status'           => $status,
@@ -103,6 +107,162 @@ class Notifikasi_lib {
 		{
 			log_message('error', 'Notifikasi_lib::antre gagal: ' . $e->getMessage());
 			return FALSE;
+		}
+	}
+
+	/**
+	 * Susun pesan rekap kehadiran guru lewat Rekap_lib dan masukkan ke antrean grup WhatsApp.
+	 *
+	 * @param string $jenis 'rekap_pagi' | 'rekap_sore'
+	 * @param string|null $tanggal Format YYYY-MM-DD (default hari ini)
+	 * @param bool $manual TRUE jika dikirim manual (tanggal_rekap dikosongkan / NULL)
+	 * @return array ['success' => bool, 'inserted' => int, 'total_parts' => int]
+	 */
+	public function antre_rekap($jenis, $tanggal = NULL, $manual = FALSE)
+	{
+		$res = array('success' => FALSE, 'inserted' => 0, 'total_parts' => 0);
+
+		try
+		{
+			$jenis = strtolower(trim((string)$jenis));
+			if ( ! in_array($jenis, array('rekap_pagi', 'rekap_sore'), TRUE))
+			{
+				return $res;
+			}
+
+			if ($tanggal === NULL || $tanggal === '')
+			{
+				$tanggal = date('Y-m-d');
+			}
+
+			// Untuk rekap otomatis harian, cegah duplikasi sebelum menyusun teks
+			if ( ! $manual && $this->CI->notifikasi_wa_model->exists_rekap($jenis, $tanggal))
+			{
+				return $res;
+			}
+
+			$this->CI->load->library('rekap_lib');
+			$parts = $this->CI->rekap_lib->buat_pesan_rekap($jenis, $tanggal);
+			if (empty($parts))
+			{
+				return $res;
+			}
+
+			$res['total_parts'] = count($parts);
+			$now                = date('Y-m-d H:i:s');
+			$tgl_rekap_col      = $manual ? NULL : $tanggal;
+
+			foreach ($parts as $idx => $pesan)
+			{
+				$bagian = $idx + 1;
+				$row    = array(
+					'kategori'         => 'rekap_guru',
+					'penerima'         => 'grup',
+					'absensi_siswa_id' => NULL,
+					'siswa_id'         => NULL,
+					'jenis'            => $jenis,
+					'tanggal_rekap'    => $tgl_rekap_col,
+					'bagian'           => $bagian,
+					'tujuan'           => NULL, // ID grup tidak disalin ke tabel antrean
+					'isi_pesan'        => $pesan,
+					'status'           => 'menunggu',
+					'percobaan'        => 0,
+					'coba_lagi_pada'   => NULL,
+					'keterangan'       => NULL,
+					'dikirim_pada'     => NULL,
+					'dibuat_pada'      => $now,
+					'diubah_pada'      => NULL,
+				);
+
+				if ($this->CI->notifikasi_wa_model->insert_antrean($row))
+				{
+					$res['inserted']++;
+				}
+			}
+
+			$res['success'] = ($res['inserted'] > 0);
+			return $res;
+		}
+		catch (\Throwable $e)
+		{
+			log_message('error', 'Notifikasi_lib::antre_rekap gagal: ' . $e->getMessage());
+			return $res;
+		}
+	}
+
+	/**
+	 * Periksa dan buat rekap kehadiran guru yang sudah jatuh tempo untuk cron.
+	 * Aturan:
+	 * - Aktif bila wa_aktif=1, wa_rekap_guru_aktif=1, token dan grup ID terisi.
+	 * - Tidak mengirim pada hari libur atau bukan hari kerja.
+	 * - Rekap pagi: hanya jika wa_rekap_pagi_aktif=1 dan jam sekarang antara jam pagi dan jam sore.
+	 * - Rekap sore: dari jam sore sampai 23.59.
+	 * - Satu rekap per jenis per tanggal (indeks unik).
+	 *
+	 * @return array ['created_pagi' => int, 'created_sore' => int, 'skipped' => string]
+	 */
+	public function buat_rekap_jatuh_tempo()
+	{
+		$out = array('created_pagi' => 0, 'created_sore' => 0, 'skipped' => '');
+
+		try
+		{
+			if ((int)$this->CI->pengaturan_model->get('wa_aktif', 0) !== 1)
+			{
+				$out['skipped'] = 'Notifikasi WhatsApp nonaktif.';
+				return $out;
+			}
+
+			if ((int)$this->CI->pengaturan_model->get('wa_rekap_guru_aktif', 0) !== 1)
+			{
+				$out['skipped'] = 'Rekap guru ke grup nonaktif.';
+				return $out;
+			}
+
+			if ($this->CI->fonnte_lib->get_saved_token() === '' || $this->CI->fonnte_lib->get_saved_group_id() === '')
+			{
+				$out['skipped'] = 'Token atau ID grup belum diisi.';
+				return $out;
+			}
+
+			$today = date('Y-m-d');
+			$this->CI->load->library('absensi_lib');
+			$cek_hari = $this->CI->absensi_lib->cek_hari($today);
+			if (empty($cek_hari['is_hari_kerja']))
+			{
+				$out['skipped'] = 'Hari libur atau bukan hari kerja.';
+				return $out;
+			}
+
+			$now_hm     = date('H:i');
+			$jam_pagi   = (string)$this->CI->pengaturan_model->get('wa_rekap_pagi_jam', '08:00');
+			$jam_sore   = (string)$this->CI->pengaturan_model->get('wa_rekap_sore_jam', '15:30');
+			$pagi_aktif = (int)$this->CI->pengaturan_model->get('wa_rekap_pagi_aktif', 0);
+
+			if ($pagi_aktif === 1 && $now_hm >= $jam_pagi && $now_hm < $jam_sore)
+			{
+				if ( ! $this->CI->notifikasi_wa_model->exists_rekap('rekap_pagi', $today))
+				{
+					$r_pagi              = $this->antre_rekap('rekap_pagi', $today, FALSE);
+					$out['created_pagi'] = (int)$r_pagi['inserted'];
+				}
+			}
+
+			if ($now_hm >= $jam_sore && $now_hm <= '23:59')
+			{
+				if ( ! $this->CI->notifikasi_wa_model->exists_rekap('rekap_sore', $today))
+				{
+					$r_sore              = $this->antre_rekap('rekap_sore', $today, FALSE);
+					$out['created_sore'] = (int)$r_sore['inserted'];
+				}
+			}
+
+			return $out;
+		}
+		catch (\Throwable $e)
+		{
+			log_message('error', 'Notifikasi_lib::buat_rekap_jatuh_tempo gagal: ' . $e->getMessage());
+			return $out;
 		}
 	}
 
@@ -201,7 +361,21 @@ class Notifikasi_lib {
 				$now_item = date('Y-m-d H:i:s');
 				$this->CI->notifikasi_wa_model->mark_diproses($item->id, $now_item);
 
-				$send_res = $this->CI->fonnte_lib->send_message($token, $item->tujuan, $item->isi_pesan);
+				// Tentukan target: untuk penerima grup, dekripsi wa_grup_id hanya saat mengirim
+				$is_grup = (isset($item->penerima) && $item->penerima === 'grup');
+				$target  = $is_grup ? $this->CI->fonnte_lib->get_saved_group_id() : (string)$item->tujuan;
+
+				if ($target === '')
+				{
+					$sent_at = date('Y-m-d H:i:s');
+					$ket_err = $is_grup ? 'ID grup WhatsApp belum diisi.' : 'Nomor tujuan kosong.';
+					$this->CI->notifikasi_wa_model->mark_gagal_tetap($item->id, (int)$item->percobaan + 1, $ket_err, $sent_at);
+					$result['processed']++;
+					$result['failed']++;
+					continue;
+				}
+
+				$send_res = $this->CI->fonnte_lib->send_message($token, $target, $item->isi_pesan);
 				$sent_at  = date('Y-m-d H:i:s');
 
 				// Perbarui wa_terakhir_kirim setiap panggilan pengiriman ke Fonnte

@@ -201,6 +201,8 @@ $route['admin/pengaturan/simpan']              = 'admin/pengaturan/simpan';
 $route['admin/pengaturan/wa-status']           = 'admin/pengaturan/wa_status';
 $route['admin/pengaturan/wa-qr']               = 'admin/pengaturan/wa_qr';
 $route['admin/pengaturan/wa-test']             = 'admin/pengaturan/wa_test';
+$route['admin/pengaturan/wa-test-grup']        = 'admin/pengaturan/wa_test_grup';
+$route['admin/pengaturan/wa-rekap-manual']     = 'admin/pengaturan/wa_rekap_manual';
 
 /* Rute Kalender Hari Libur (Khusus Admin Utama) */
 $route['admin/libur']                          = 'admin/hari_libur/index';

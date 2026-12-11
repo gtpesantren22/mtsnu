@@ -175,7 +175,57 @@ class Notifikasi_wa_model extends CI_Model {
 	}
 
 	/**
+	 * Ambil daftar seluruh guru dan kepala sekolah yang aktif untuk penyusunan rekap grup WA.
+	 *
+	 * @return array
+	 */
+	public function get_active_guru_for_rekap()
+	{
+		return $this->db->select('id, nama, jabatan')
+		                ->from('guru')
+		                ->where('is_active', 1)
+		                ->order_by('nama', 'ASC')
+		                ->get()
+		                ->result();
+	}
+
+	/**
+	 * Ambil seluruh data absensi guru pada tanggal tertentu.
+	 *
+	 * @param string $tanggal Format YYYY-MM-DD
+	 * @return array
+	 */
+	public function get_absensi_guru_by_tanggal($tanggal)
+	{
+		return $this->db->select('guru_id, jam_datang, jam_pulang, status')
+		                ->from('absensi_guru')
+		                ->where('tanggal', $tanggal)
+		                ->get()
+		                ->result();
+	}
+
+	/**
+	 * Periksa apakah antrean rekap untuk jenis dan tanggal_rekap tertentu sudah ada.
+	 *
+	 * @param string $jenis 'rekap_pagi' | 'rekap_sore'
+	 * @param string $tanggal Format YYYY-MM-DD
+	 * @return bool
+	 */
+	public function exists_rekap($jenis, $tanggal)
+	{
+		$row = $this->db->select('id')
+		                ->from('notifikasi_wa')
+		                ->where('jenis', $jenis)
+		                ->where('tanggal_rekap', $tanggal)
+		                ->limit(1)
+		                ->get()
+		                ->row();
+		return (bool)$row;
+	}
+
+	/**
 	 * Ambil satu data notifikasi beserta data siswa terbaru untuk Kirim ulang.
+	 * Menggunakan LEFT JOIN agar baris rekap_guru (siswa_id NULL) tetap terbaca.
 	 *
 	 * @param int $id
 	 * @return object|null
@@ -184,7 +234,7 @@ class Notifikasi_wa_model extends CI_Model {
 	{
 		$this->db->select('nw.*, s.nama AS siswa_nama, s.no_hp_ibu, s.no_hp_bapak');
 		$this->db->from('notifikasi_wa nw');
-		$this->db->join('siswa s', 's.id = nw.siswa_id');
+		$this->db->join('siswa s', 's.id = nw.siswa_id', 'left');
 		$this->db->where('nw.id', (int)$id);
 		return $this->db->get()->row();
 	}
@@ -233,6 +283,10 @@ class Notifikasi_wa_model extends CI_Model {
 			$this->db->group_start();
 			$this->db->like('s.nama', $q);
 			$this->db->or_like('s.nis', $q);
+			if (stripos('grup guru', $q) !== FALSE)
+			{
+				$this->db->or_where('nw.kategori', 'rekap_guru');
+			}
 			$this->db->group_end();
 		}
 	}
@@ -249,7 +303,7 @@ class Notifikasi_wa_model extends CI_Model {
 	public function count_riwayat($tgl_mulai = '', $tgl_selesai = '', $status = '', $q = '')
 	{
 		$this->db->from('notifikasi_wa nw');
-		$this->db->join('siswa s', 's.id = nw.siswa_id');
+		$this->db->join('siswa s', 's.id = nw.siswa_id', 'left');
 		$this->_apply_riwayat_filters($tgl_mulai, $tgl_selesai, $status, $q);
 		return (int)$this->db->count_all_results();
 	}
@@ -269,8 +323,8 @@ class Notifikasi_wa_model extends CI_Model {
 	{
 		$this->db->select('nw.*, s.nama AS siswa_nama, s.nis AS siswa_nis, k.nama AS kelas_nama');
 		$this->db->from('notifikasi_wa nw');
-		$this->db->join('siswa s', 's.id = nw.siswa_id');
-		$this->db->join('absensi_siswa a', 'a.id = nw.absensi_siswa_id');
+		$this->db->join('siswa s', 's.id = nw.siswa_id', 'left');
+		$this->db->join('absensi_siswa a', 'a.id = nw.absensi_siswa_id', 'left');
 		$this->db->join('kelas k', 'k.id = a.kelas_id', 'left');
 		$this->_apply_riwayat_filters($tgl_mulai, $tgl_selesai, $status, $q);
 		$this->db->order_by('nw.dibuat_pada', 'DESC');

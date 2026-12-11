@@ -109,12 +109,33 @@ $csrf_hash = $this->security->get_csrf_hash();
 				<?php else: ?>
 					<?php foreach ($rows as $r): ?>
 						<?php
+							$is_rekap_grup = (
+								(isset($r->kategori) && $r->kategori === 'rekap_guru')
+								|| (isset($r->penerima) && $r->penerima === 'grup')
+							);
+
 							$waktu_sumber = ($r->status === 'terkirim' && ! empty($r->dikirim_pada)) ? $r->dikirim_pada : $r->dibuat_pada;
 							$waktu_tgl    = $waktu_sumber ? tanggal_indonesia($waktu_sumber, FALSE) : '-';
 							$waktu_jam    = $waktu_sumber ? date('H:i', strtotime($waktu_sumber)) . ' WIB' : '';
 
-							$jenis_label = ($r->jenis === 'pulang') ? 'Pulang' : 'Datang';
-							$tujuan_disp = samarkan_nomor_wa($r->tujuan);
+							if ($r->jenis === 'rekap_pagi')
+							{
+								$jenis_label = 'Rekap pagi';
+							}
+							elseif ($r->jenis === 'rekap_sore')
+							{
+								$jenis_label = 'Rekap sore';
+							}
+							elseif ($r->jenis === 'pulang')
+							{
+								$jenis_label = 'Pulang';
+							}
+							else
+							{
+								$jenis_label = 'Datang';
+							}
+
+							$tujuan_disp = $is_rekap_grup ? 'Grup' : samarkan_nomor_wa($r->tujuan);
 							$can_resend  = in_array($r->status, array('gagal', 'tanpa_nomor'), TRUE);
 							$has_ket     = ! empty($r->keterangan);
 
@@ -145,15 +166,22 @@ $csrf_hash = $this->security->get_csrf_hash();
 								<?php endif; ?>
 							</td>
 
-							<!-- Siswa -->
+							<!-- Siswa / Grup -->
 							<td class="py-3.5 px-4">
-								<div class="font-semibold text-sm text-[#0F172A]"><?php echo html_escape($r->siswa_nama); ?></div>
-								<div class="text-[11px] text-[#475569] mt-0.5">NIS: <?php echo html_escape($r->siswa_nis); ?></div>
+								<?php if ($is_rekap_grup): ?>
+									<div class="font-semibold text-sm text-[#0F172A]">Grup guru</div>
+									<?php if (!empty($r->bagian)): ?>
+										<div class="text-[11px] text-[#475569] mt-0.5">Bagian <?php echo (int)$r->bagian; ?></div>
+									<?php endif; ?>
+								<?php else: ?>
+									<div class="font-semibold text-sm text-[#0F172A]"><?php echo html_escape($r->siswa_nama); ?></div>
+									<div class="text-[11px] text-[#475569] mt-0.5">NIS: <?php echo html_escape($r->siswa_nis); ?></div>
+								<?php endif; ?>
 							</td>
 
 							<!-- Kelas -->
 							<td class="py-3.5 px-4 whitespace-nowrap">
-								<?php if (!empty($r->kelas_nama)): ?>
+								<?php if (!$is_rekap_grup && !empty($r->kelas_nama)): ?>
 									<span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#E0F2FE] text-[#0C4A6E] border border-[#BAE6FD]">
 										Kelas <?php echo html_escape($r->kelas_nama); ?>
 									</span>
@@ -162,15 +190,15 @@ $csrf_hash = $this->security->get_csrf_hash();
 								<?php endif; ?>
 							</td>
 
-							<!-- Tujuan (Nomor disamarkan) -->
+							<!-- Tujuan (Nomor disamarkan / Grup) -->
 							<td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium text-[#0F172A]">
 								<?php echo html_escape($tujuan_disp); ?>
 							</td>
 
 							<!-- Jenis -->
 							<td class="py-3.5 px-4 text-center whitespace-nowrap">
-								<span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full leading-none <?php echo ($r->jenis === 'pulang') ? 'bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1]' : 'bg-[#E0F2FE] text-[#0C4A6E] border border-[#BAE6FD]'; ?>">
-									<?php echo $jenis_label; ?>
+								<span class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full leading-none <?php echo in_array($r->jenis, array('pulang', 'rekap_sore'), TRUE) ? 'bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1]' : 'bg-[#E0F2FE] text-[#0C4A6E] border border-[#BAE6FD]'; ?>">
+									<?php echo html_escape($jenis_label); ?>
 								</span>
 							</td>
 

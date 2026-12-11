@@ -588,6 +588,166 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 			</div>
 			<p id="wa-test-result" class="hidden text-xs font-medium mt-2 truncate"></p>
 		</div>
+
+		<!-- Pengaturan Rekap Kehadiran Guru ke Grup WhatsApp -->
+		<div class="border-t border-[#E2E8F0] pt-5 mt-5">
+			<div class="mb-4">
+				<h4 class="text-sm font-bold text-[#0F172A]">Rekap Kehadiran Guru ke Grup WhatsApp</h4>
+				<p class="text-xs text-[#475569] mt-0.5">Ringkasan otomatis kehadiran guru dan kepala sekolah dikirim ke satu grup WhatsApp pada jam yang ditentukan.</p>
+			</div>
+
+			<!-- Sakelar Rekap Guru & Rekap Pagi -->
+			<div class="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
+				<div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+					<div class="min-w-0">
+						<h5 class="text-sm font-semibold text-[#0F172A]">Aktifkan Rekap Kehadiran Guru ke Grup</h5>
+						<p class="text-xs text-[#475569] mt-0.5">Mengaktifkan pengiriman rekap sore otomatis pada hari kerja (selain hari libur).</p>
+					</div>
+					<div class="flex items-center gap-3 flex-shrink-0">
+						<label class="switch-wrapper">
+							<input type="checkbox"
+								   id="wa_rekap_guru_aktif"
+								   name="wa_rekap_guru_aktif"
+								   value="1"
+								   onchange="onToggleSwitch(this, 'badge-wa-rekap-guru')"
+								   <?php echo ($settings['wa_rekap_guru_aktif'] == 1) ? 'checked' : ''; ?>
+								   class="switch-input">
+							<div class="switch-track">
+								<div class="switch-knob"></div>
+							</div>
+						</label>
+						<span id="badge-wa-rekap-guru" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap <?php echo ($settings['wa_rekap_guru_aktif'] == 1) ? 'bg-[#E0F2FE] text-[#0C4A6E] border border-[#BAE6FD]' : 'bg-gray-100 text-gray-600 border border-gray-300'; ?>">
+							<?php echo ($settings['wa_rekap_guru_aktif'] == 1) ? 'Aktif' : 'Nonaktif'; ?>
+						</span>
+					</div>
+				</div>
+
+				<div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+					<div class="min-w-0">
+						<h5 class="text-sm font-semibold text-[#0F172A]">Aktifkan Rekap Pagi</h5>
+						<p class="text-xs text-[#475569] mt-0.5">Jika aktif, rekap pagi dikirim otomatis antara jam rekap pagi dan jam rekap sore.</p>
+					</div>
+					<div class="flex items-center gap-3 flex-shrink-0">
+						<label class="switch-wrapper">
+							<input type="checkbox"
+								   id="wa_rekap_pagi_aktif"
+								   name="wa_rekap_pagi_aktif"
+								   value="1"
+								   onchange="onToggleSwitch(this, 'badge-wa-rekap-pagi')"
+								   <?php echo ($settings['wa_rekap_pagi_aktif'] == 1) ? 'checked' : ''; ?>
+								   class="switch-input">
+							<div class="switch-track">
+								<div class="switch-knob"></div>
+							</div>
+						</label>
+						<span id="badge-wa-rekap-pagi" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap <?php echo ($settings['wa_rekap_pagi_aktif'] == 1) ? 'bg-[#E0F2FE] text-[#0C4A6E] border border-[#BAE6FD]' : 'bg-gray-100 text-gray-600 border border-gray-300'; ?>">
+							<?php echo ($settings['wa_rekap_pagi_aktif'] == 1) ? 'Aktif' : 'Nonaktif'; ?>
+						</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Jam Rekap Pagi & Sore -->
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
+				<div class="min-w-0">
+					<label for="wa_rekap_pagi_jam" class="block text-sm font-medium text-[#0F172A] mb-1.5">
+						Jam Rekap Pagi <span class="text-red-500">*</span>
+					</label>
+					<input type="time"
+						   id="wa_rekap_pagi_jam"
+						   name="wa_rekap_pagi_jam"
+						   required
+						   value="<?php echo html_escape($settings['wa_rekap_pagi_jam']); ?>"
+						   class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+					<p class="text-xs text-[#475569] mt-1.5">Bawaan 08:00 WIB (harus lebih awal dari jam rekap sore).</p>
+				</div>
+
+				<div class="min-w-0">
+					<label for="wa_rekap_sore_jam" class="block text-sm font-medium text-[#0F172A] mb-1.5">
+						Jam Rekap Sore <span class="text-red-500">*</span>
+					</label>
+					<input type="time"
+						   id="wa_rekap_sore_jam"
+						   name="wa_rekap_sore_jam"
+						   required
+						   value="<?php echo html_escape($settings['wa_rekap_sore_jam']); ?>"
+						   class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+					<p class="text-xs text-[#475569] mt-1.5">Bawaan 15:30 WIB (rekap harian final s.d. 23:59).</p>
+				</div>
+			</div>
+
+			<!-- ID Grup WhatsApp (Terenkripsi & Tersimpan) -->
+			<div class="pt-5">
+				<label for="wa_grup_id" class="block text-sm font-medium text-[#0F172A] mb-1.5">
+					ID Grup WhatsApp
+				</label>
+
+				<?php if (!empty($settings['has_wa_grup_id'])): ?>
+					<div id="wa-grup-saved-box" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+						<div class="flex flex-wrap items-center gap-2 min-w-0">
+							<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold leading-none whitespace-nowrap bg-[#E0F2FE] text-[#0C4A6E] border border-[#BAE6FD]">
+								<?php echo ui_icon('check', 'w-3.5 h-3.5 mr-1'); ?>
+								<span>Tersimpan</span>
+							</span>
+							<span class="text-xs text-[#475569]">ID grup disimpan terenkripsi dan tidak ditampilkan kembali.</span>
+						</div>
+						<button type="button"
+								onclick="toggleWaGrupEdit(true)"
+								class="w-full sm:w-auto inline-flex items-center justify-center font-medium text-sm rounded-xl transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 h-12 sm:h-[42px] px-4 border border-[#64748B] text-[#0F172A] bg-white hover:bg-[#F1F5F9] focus:ring-[#006CA8] flex-shrink-0 whitespace-nowrap">
+							Ganti
+						</button>
+					</div>
+
+					<div id="wa-grup-input-box" class="hidden space-y-2">
+						<div class="flex flex-col sm:flex-row sm:items-center gap-3">
+							<input type="password"
+								   id="wa_grup_id"
+								   name="wa_grup_id"
+								   value=""
+								   autocomplete="off"
+								   placeholder="Contoh: 120363012345678901@g.us"
+								   class="w-full flex-1 min-w-0 h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+							<button type="button"
+									onclick="toggleWaGrupEdit(false)"
+									class="w-full sm:w-auto inline-flex items-center justify-center font-medium text-sm rounded-xl transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 h-12 sm:h-[42px] px-4 border border-[#64748B] text-[#0F172A] bg-white hover:bg-[#F8FAFC] focus:ring-[#006CA8] flex-shrink-0 whitespace-nowrap">
+								Batal
+							</button>
+						</div>
+						<p class="text-xs text-[#475569]">Masukkan ID grup baru berakhiran @g.us, atau klik Batal/kosongkan jika tidak ingin mengubah.</p>
+					</div>
+				<?php else: ?>
+					<input type="password"
+						   id="wa_grup_id"
+						   name="wa_grup_id"
+						   value=""
+						   autocomplete="off"
+						   placeholder="Contoh: 120363012345678901@g.us"
+						   class="w-full h-12 sm:h-[42px] px-3.5 bg-white border border-[#64748B] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#006CA8] focus:border-[#006CA8] transition">
+					<p class="text-xs text-[#475569] mt-1.5">Format ID grup berupa angka dan tanda hubung diakhiri @g.us. Disimpan terenkripsi.</p>
+				<?php endif; ?>
+			</div>
+
+			<!-- Aksi Grup: Pesan Uji & Rekap Manual -->
+			<div class="pt-5">
+				<div class="flex flex-col sm:flex-row sm:items-center gap-3">
+					<button type="button"
+							id="btn-wa-test-grup"
+							onclick="sendWaGroupTestMessage()"
+							class="w-full sm:w-auto inline-flex items-center justify-center font-medium text-sm rounded-xl transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 h-12 sm:h-[42px] px-4 border border-[#64748B] text-[#0F172A] bg-white hover:bg-[#F8FAFC] focus:ring-[#006CA8] whitespace-nowrap">
+						<?php echo ui_icon('send', 'w-4 h-4 mr-2 text-[#006CA8]'); ?>
+						<span>Kirim Pesan Uji ke Grup</span>
+					</button>
+					<button type="button"
+							id="btn-wa-rekap-manual"
+							onclick="openWaRekapModal()"
+							class="w-full sm:w-auto inline-flex items-center justify-center font-medium text-sm rounded-xl transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 h-12 sm:h-[42px] px-4 border border-[#64748B] text-[#0F172A] bg-white hover:bg-[#F8FAFC] focus:ring-[#006CA8] whitespace-nowrap">
+						<?php echo ui_icon('refresh', 'w-4 h-4 mr-2 text-[#006CA8]'); ?>
+						<span>Kirim Rekap Sekarang</span>
+					</button>
+				</div>
+				<p id="wa-grup-test-result" class="hidden text-xs font-medium mt-2 truncate"></p>
+			</div>
+		</div>
 	</div>
 
 
@@ -642,15 +802,47 @@ $wa_modal_footer = ui_button('Tutup', 'outline', array('onclick' => 'closeWaQrMo
 	. ui_button('Muat Ulang', 'primary', array('id' => 'btn-wa-qr-reload', 'onclick' => 'loadWaQr(true)'), 'refresh');
 
 echo ui_modal('modal-wa-qr', 'Hubungkan WhatsApp', $wa_modal_body, $wa_modal_footer, 'md');
+
+$rekap_default_pagi = ((int)date('H') < 12);
+$rekap_modal_body = '
+<form id="form-wa-rekap-manual" method="post" action="' . site_url('admin/pengaturan/wa-rekap-manual') . '" class="space-y-4">
+	<input type="hidden" name="' . $this->security->get_csrf_token_name() . '" value="' . $this->security->get_csrf_hash() . '">
+	<p class="text-sm text-[#475569]">Pilih jenis rekap kehadiran guru untuk dimasukkan ke antrean pengiriman grup WhatsApp saat ini.</p>
+	<div class="space-y-2.5">
+		<label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#CBD5E1] hover:border-[#006CA8] bg-white cursor-pointer transition">
+			<input type="radio" name="jenis" value="rekap_pagi" ' . ($rekap_default_pagi ? 'checked' : '') . ' class="mt-0.5 w-4 h-4 text-[#006CA8] border-[#64748B] focus:ring-[#006CA8]">
+			<div class="min-w-0">
+				<span class="block text-sm font-semibold text-[#0F172A]">Rekap Pagi</span>
+				<span class="block text-xs text-[#475569] mt-0.5">Menampilkan daftar hadir, terlambat, izin, sakit, dinas, dan belum absen.</span>
+			</div>
+		</label>
+		<label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#CBD5E1] hover:border-[#006CA8] bg-white cursor-pointer transition">
+			<input type="radio" name="jenis" value="rekap_sore" ' . (!$rekap_default_pagi ? 'checked' : '') . ' class="mt-0.5 w-4 h-4 text-[#006CA8] border-[#64748B] focus:ring-[#006CA8]">
+			<div class="min-w-0">
+				<span class="block text-sm font-semibold text-[#0F172A]">Rekap Sore</span>
+				<span class="block text-xs text-[#475569] mt-0.5">Menampilkan jam datang dan pulang, tanpa keterangan, serta ringkasan jumlah.</span>
+			</div>
+		</label>
+	</div>
+	<p id="wa-rekap-manual-warn" class="hidden text-xs font-medium text-[#7F1D1D]"></p>
+</form>';
+
+$rekap_modal_footer = ui_button('Batal', 'outline', array('type' => 'button', 'onclick' => "uiCloseModal('modal-wa-rekap-manual')"))
+	. ' '
+	. ui_button('Kirim ke Antrean', 'primary', array('id' => 'btn-submit-rekap-manual', 'type' => 'button', 'onclick' => 'submitWaRekapManual()'), 'send');
+
+echo ui_modal('modal-wa-rekap-manual', 'Kirim Rekap Sekarang', $rekap_modal_body, $rekap_modal_footer, 'sm');
 ?>
 
 <script>
-const waStatusUrl  = '<?php echo site_url("admin/pengaturan/wa-status"); ?>';
-const waQrUrl      = '<?php echo site_url("admin/pengaturan/wa-qr"); ?>';
-const waTestUrl    = '<?php echo site_url("admin/pengaturan/wa-test"); ?>';
-const hasWaToken   = <?php echo ! empty($settings['has_wa_token']) ? 'true' : 'false'; ?>;
-const csrfName     = '<?php echo $this->security->get_csrf_token_name(); ?>';
-let csrfHash       = '<?php echo $this->security->get_csrf_hash(); ?>';
+const waStatusUrl   = '<?php echo site_url("admin/pengaturan/wa-status"); ?>';
+const waQrUrl       = '<?php echo site_url("admin/pengaturan/wa-qr"); ?>';
+const waTestUrl     = '<?php echo site_url("admin/pengaturan/wa-test"); ?>';
+const waTestGrupUrl = '<?php echo site_url("admin/pengaturan/wa-test-grup"); ?>';
+const hasWaToken    = <?php echo ! empty($settings['has_wa_token']) ? 'true' : 'false'; ?>;
+const hasWaGrupId   = <?php echo ! empty($settings['has_wa_grup_id']) ? 'true' : 'false'; ?>;
+const csrfName      = '<?php echo $this->security->get_csrf_token_name(); ?>';
+let csrfHash        = '<?php echo $this->security->get_csrf_hash(); ?>';
 
 let waStatusTimer  = null;
 let waQrTimer      = null;
@@ -661,10 +853,9 @@ let waWasQrShown   = false;
 function syncCsrfToken(newToken) {
 	if (!newToken) return;
 	csrfHash = newToken;
-	const hiddenInput = document.querySelector('form input[name="' + csrfName + '"]');
-	if (hiddenInput) {
-		hiddenInput.value = newToken;
-	}
+	document.querySelectorAll('form input[name="' + csrfName + '"]').forEach(function(input) {
+		input.value = newToken;
+	});
 }
 
 /**
@@ -939,6 +1130,100 @@ function sendWaTestMessage() {
 	.finally(function() {
 		btnEl.disabled = false;
 	});
+}
+
+function toggleWaGrupEdit(editing) {
+	const savedBox = document.getElementById('wa-grup-saved-box');
+	const inputBox = document.getElementById('wa-grup-input-box');
+	const inputEl  = document.getElementById('wa_grup_id');
+	if (!savedBox || !inputBox || !inputEl) return;
+
+	if (editing) {
+		savedBox.classList.add('hidden');
+		inputBox.classList.remove('hidden');
+		inputEl.value = '';
+		inputEl.focus();
+	} else {
+		inputEl.value = '';
+		inputBox.classList.add('hidden');
+		savedBox.classList.remove('hidden');
+	}
+}
+
+function sendWaGroupTestMessage() {
+	const btnEl    = document.getElementById('btn-wa-test-grup');
+	const resultEl = document.getElementById('wa-grup-test-result');
+	const grupInp  = document.getElementById('wa_grup_id');
+	const pendingGrup = grupInp ? (grupInp.value || '').trim() : '';
+
+	resultEl.classList.remove('hidden', 'text-emerald-700', 'text-[#7F1D1D]');
+	if (!hasWaGrupId && pendingGrup === '') {
+		resultEl.classList.add('text-[#7F1D1D]');
+		resultEl.textContent = 'ID Grup WhatsApp belum diisi. Simpan ID grup terlebih dahulu.';
+		return;
+	}
+	if (pendingGrup !== '') {
+		resultEl.classList.add('text-[#7F1D1D]');
+		resultEl.textContent = 'ID Grup baru belum disimpan. Klik Simpan Pengaturan terlebih dahulu.';
+		return;
+	}
+
+	btnEl.disabled = true;
+	resultEl.className = 'text-xs font-medium mt-2 text-[#475569]';
+	resultEl.textContent = 'Mengirim pesan uji ke grup...';
+
+	const body = new URLSearchParams();
+	body.append(csrfName, csrfHash);
+
+	fetch(waTestGrupUrl, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+		body: body.toString()
+	})
+	.then(function(r) { return r.json(); })
+	.then(function(res) {
+		if (res.csrf_token) syncCsrfToken(res.csrf_token);
+		resultEl.classList.remove('hidden', 'text-[#475569]', 'text-emerald-700', 'text-[#7F1D1D]');
+		if (res.success) {
+			resultEl.classList.add('text-emerald-700');
+		} else {
+			resultEl.classList.add('text-[#7F1D1D]');
+		}
+		resultEl.textContent = res.message || (res.success ? 'Pesan uji grup terkirim.' : 'Gagal mengirim pesan uji grup.');
+	})
+	.catch(function() {
+		resultEl.classList.remove('hidden', 'text-[#475569]');
+		resultEl.classList.add('text-[#7F1D1D]');
+		resultEl.textContent = 'Gagal menghubungi server saat mengirim pesan uji grup.';
+	})
+	.finally(function() {
+		btnEl.disabled = false;
+	});
+}
+
+function openWaRekapModal() {
+	const warnEl   = document.getElementById('wa-rekap-manual-warn');
+	const submitEl = document.getElementById('btn-submit-rekap-manual');
+	if (warnEl && submitEl) {
+		if (!hasWaGrupId) {
+			warnEl.textContent = 'ID Grup WhatsApp belum tersimpan. Simpan ID grup terlebih dahulu.';
+			warnEl.classList.remove('hidden');
+			submitEl.disabled = true;
+		} else {
+			warnEl.textContent = '';
+			warnEl.classList.add('hidden');
+			submitEl.disabled = false;
+		}
+	}
+	uiOpenModal('modal-wa-rekap-manual');
+}
+
+function submitWaRekapManual() {
+	const formEl   = document.getElementById('form-wa-rekap-manual');
+	const submitEl = document.getElementById('btn-submit-rekap-manual');
+	if (!formEl || !hasWaGrupId) return;
+	if (submitEl) submitEl.disabled = true;
+	formEl.submit();
 }
 
 document.addEventListener('DOMContentLoaded', function() {

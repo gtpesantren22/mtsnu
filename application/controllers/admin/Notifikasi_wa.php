@@ -119,14 +119,43 @@ class Notifikasi_wa extends Admin_Controller {
 			return;
 		}
 
+		$now = date('Y-m-d H:i:s');
+
+		// Cabang untuk rekap kehadiran guru ke grup (pakai pesan tersimpan, jangan susun ulang)
+		if (
+			(isset($row->kategori) && $row->kategori === 'rekap_guru')
+			|| (isset($row->penerima) && $row->penerima === 'grup')
+		)
+		{
+			$this->load->library('fonnte_lib');
+			if ( ! $this->fonnte_lib->has_saved_group_id())
+			{
+				$this->session->set_flashdata('warning_msg', 'ID Grup WhatsApp belum disimpan di Pengaturan Umum.');
+				redirect($redirect_url);
+				return;
+			}
+
+			$this->notifikasi_wa_model->reset_for_resend($row->id, NULL, 'menunggu', NULL, $now);
+
+			$jenis_label = ($row->jenis === 'rekap_pagi') ? 'Rekap pagi' : 'Rekap sore';
+			$this->activity_log->log(
+				'kirim_ulang_wa',
+				'notifikasi_wa',
+				"Kirim ulang notifikasi WhatsApp grup ({$jenis_label}) menggunakan isi pesan tersimpan",
+				$row->id
+			);
+
+			$this->session->set_flashdata('success_msg', "Notifikasi {$jenis_label} ke Grup dijadwalkan untuk dikirim ulang.");
+			redirect($redirect_url);
+			return;
+		}
+
 		// Hitung ulang nomor tujuan dari data siswa saat ini (ibu lalu bapak)
 		$tujuan_baru = parse_nomor_wa($row->no_hp_ibu);
 		if ($tujuan_baru === NULL)
 		{
 			$tujuan_baru = parse_nomor_wa($row->no_hp_bapak);
 		}
-
-		$now = date('Y-m-d H:i:s');
 
 		if ($tujuan_baru !== NULL)
 		{

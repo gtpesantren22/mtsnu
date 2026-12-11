@@ -67,6 +67,11 @@ class Pengaturan extends Admin_Controller {
 			'wa_aktif'              => isset($settings['wa_aktif']) ? (int)$settings['wa_aktif'] : 0,
 			'wa_jeda_detik'         => isset($settings['wa_jeda_detik']) ? max(1, (int)$settings['wa_jeda_detik']) : 8,
 			'has_wa_token'          => $this->fonnte_lib->has_saved_token(),
+			'wa_rekap_guru_aktif'   => isset($settings['wa_rekap_guru_aktif']) ? (int)$settings['wa_rekap_guru_aktif'] : 0,
+			'wa_rekap_pagi_aktif'   => isset($settings['wa_rekap_pagi_aktif']) ? (int)$settings['wa_rekap_pagi_aktif'] : 0,
+			'wa_rekap_pagi_jam'     => $settings['wa_rekap_pagi_jam'] ?? '08:00',
+			'wa_rekap_sore_jam'     => $settings['wa_rekap_sore_jam'] ?? '15:30',
+			'has_wa_grup_id'        => $this->fonnte_lib->has_saved_group_id(),
 		);
 
 		// Array hari kerja yang aktif (untuk centang checkbox)
@@ -105,6 +110,8 @@ class Pengaturan extends Admin_Controller {
 		$this->form_validation->set_rules('siswa_toleransi_menit', 'Toleransi Keterlambatan Siswa', 'trim|required|is_natural');
 		$this->form_validation->set_rules('siswa_jeda_scan_menit', 'Jeda Minimal Scan Pulang Siswa', 'trim|required|greater_than_equal_to[1]');
 		$this->form_validation->set_rules('wa_jeda_detik', 'Jeda Antarpesan WhatsApp', 'trim|required|greater_than_equal_to[1]|less_than_equal_to[300]');
+		$this->form_validation->set_rules('wa_rekap_pagi_jam', 'Jam Rekap Pagi Guru', 'trim|required');
+		$this->form_validation->set_rules('wa_rekap_sore_jam', 'Jam Rekap Sore Guru', 'trim|required');
 
 		if ($this->form_validation->run() === FALSE)
 		{
@@ -178,13 +185,42 @@ class Pengaturan extends Admin_Controller {
 		$pakai_kunci_perangkat = $this->input->post('pakai_kunci_perangkat') ? 1 : 0;
 
 		// Pengaturan Notifikasi WhatsApp (Fonnte)
-		$old_wa_aktif  = (int)$this->pengaturan_model->get('wa_aktif', 0);
-		$old_wa_jeda   = (int)$this->pengaturan_model->get('wa_jeda_detik', 8);
-		$wa_aktif      = $this->input->post('wa_aktif') ? 1 : 0;
-		$wa_jeda_detik = max(1, min(300, (int)$this->input->post('wa_jeda_detik', TRUE)));
+		$old_wa_aktif            = (int)$this->pengaturan_model->get('wa_aktif', 0);
+		$old_wa_jeda             = (int)$this->pengaturan_model->get('wa_jeda_detik', 8);
+		$old_wa_rekap_guru_aktif = (int)$this->pengaturan_model->get('wa_rekap_guru_aktif', 0);
+		$old_wa_rekap_pagi_aktif = (int)$this->pengaturan_model->get('wa_rekap_pagi_aktif', 0);
+		$old_wa_rekap_pagi_jam   = (string)$this->pengaturan_model->get('wa_rekap_pagi_jam', '08:00');
+		$old_wa_rekap_sore_jam   = (string)$this->pengaturan_model->get('wa_rekap_sore_jam', '15:30');
+
+		$wa_aktif            = $this->input->post('wa_aktif') ? 1 : 0;
+		$wa_jeda_detik       = max(1, min(300, (int)$this->input->post('wa_jeda_detik', TRUE)));
+		$wa_rekap_guru_aktif = $this->input->post('wa_rekap_guru_aktif') ? 1 : 0;
+		$wa_rekap_pagi_aktif = $this->input->post('wa_rekap_pagi_aktif') ? 1 : 0;
+		$wa_pagi_jam_raw     = trim((string)$this->input->post('wa_rekap_pagi_jam', TRUE));
+		$wa_sore_jam_raw     = trim((string)$this->input->post('wa_rekap_sore_jam', TRUE));
+
+		if ( ! preg_match('/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/', $wa_pagi_jam_raw, $m_rpagi) || ! preg_match('/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/', $wa_sore_jam_raw, $m_rsore))
+		{
+			$this->session->set_flashdata('error_msg', 'Format Jam Rekap Pagi dan Jam Rekap Sore harus JJ:MM yang valid.');
+			redirect('admin/pengaturan');
+			return;
+		}
+		$wa_rekap_pagi_jam = "{$m_rpagi[1]}:{$m_rpagi[2]}";
+		$wa_rekap_sore_jam = "{$m_rsore[1]}:{$m_rsore[2]}";
+
+		if ($wa_rekap_pagi_jam >= $wa_rekap_sore_jam)
+		{
+			$this->session->set_flashdata('error_msg', 'Jam Rekap Pagi harus lebih awal daripada Jam Rekap Sore.');
+			redirect('admin/pengaturan');
+			return;
+		}
+
 		$wa_token_raw  = trim((string)$this->input->post('wa_token', FALSE));
 		$wa_token_upd  = FALSE;
+		$wa_grup_raw   = trim((string)$this->input->post('wa_grup_id', FALSE));
+		$wa_grup_upd   = FALSE;
 
+		$encrypted_token = NULL;
 		if ($wa_token_raw !== '')
 		{
 			$encrypted_token = $this->fonnte_lib->encrypt_token($wa_token_raw);
@@ -194,8 +230,36 @@ class Pengaturan extends Admin_Controller {
 				redirect('admin/pengaturan');
 				return;
 			}
-			$this->pengaturan_model->set('wa_token', $encrypted_token);
 			$wa_token_upd = TRUE;
+		}
+
+		$encrypted_grup = NULL;
+		if ($wa_grup_raw !== '')
+		{
+			if ( ! validasi_grup_wa_id($wa_grup_raw))
+			{
+				$this->session->set_flashdata('error_msg', 'Format ID Grup WhatsApp tidak valid. Gunakan angka dan tanda hubung yang diakhiri @g.us.');
+				redirect('admin/pengaturan');
+				return;
+			}
+
+			$encrypted_grup = $this->fonnte_lib->encrypt_group_id($wa_grup_raw);
+			if ($encrypted_grup === FALSE)
+			{
+				$this->session->set_flashdata('error_msg', 'Gagal mengenkripsi ID Grup WhatsApp. Periksa encryption_key di konfigurasi.');
+				redirect('admin/pengaturan');
+				return;
+			}
+			$wa_grup_upd = TRUE;
+		}
+
+		if ($wa_token_upd && $encrypted_token !== NULL)
+		{
+			$this->pengaturan_model->set('wa_token', $encrypted_token);
+		}
+		if ($wa_grup_upd && $encrypted_grup !== NULL)
+		{
+			$this->pengaturan_model->set('wa_grup_id', $encrypted_grup);
 		}
 
 		// 2. Pemrosesan Unggah Logo Sekolah (Validasi Tipe dan Ukuran)
@@ -281,6 +345,10 @@ class Pengaturan extends Admin_Controller {
 		$this->pengaturan_model->set('siswa_jeda_scan_menit', (string)$siswa_jeda_scan_menit);
 		$this->pengaturan_model->set('wa_aktif', (string)$wa_aktif);
 		$this->pengaturan_model->set('wa_jeda_detik', (string)$wa_jeda_detik);
+		$this->pengaturan_model->set('wa_rekap_guru_aktif', (string)$wa_rekap_guru_aktif);
+		$this->pengaturan_model->set('wa_rekap_pagi_aktif', (string)$wa_rekap_pagi_aktif);
+		$this->pengaturan_model->set('wa_rekap_pagi_jam', $wa_rekap_pagi_jam);
+		$this->pengaturan_model->set('wa_rekap_sore_jam', $wa_rekap_sore_jam);
 
 		// 4. Catat ke Activity_log
 		$this->activity_log->log(
@@ -297,6 +365,24 @@ class Pengaturan extends Admin_Controller {
 				'ubah_notifikasi_wa',
 				'pengaturan',
 				"Memperbarui pengaturan Notifikasi WhatsApp (Status: {$wa_status_str}, Jeda: {$wa_jeda_detik} detik{$token_note})"
+			);
+		}
+
+		if (
+			$wa_grup_upd
+			|| $wa_rekap_guru_aktif !== $old_wa_rekap_guru_aktif
+			|| $wa_rekap_pagi_aktif !== $old_wa_rekap_pagi_aktif
+			|| $wa_rekap_pagi_jam !== $old_wa_rekap_pagi_jam
+			|| $wa_rekap_sore_jam !== $old_wa_rekap_sore_jam
+		)
+		{
+			$rekap_guru_str = $wa_rekap_guru_aktif ? 'Aktif' : 'Nonaktif';
+			$rekap_pagi_str = $wa_rekap_pagi_aktif ? 'Aktif' : 'Nonaktif';
+			$grup_note      = $wa_grup_upd ? ', ID grup diperbarui' : '';
+			$this->activity_log->log(
+				'ubah_rekap_wa_guru',
+				'pengaturan',
+				"Memperbarui pengaturan Rekap Grup WhatsApp (Rekap Guru: {$rekap_guru_str}, Rekap Pagi: {$rekap_pagi_str} {$wa_rekap_pagi_jam}, Sore: {$wa_rekap_sore_jam}{$grup_note})"
 			);
 		}
 
@@ -393,6 +479,100 @@ class Pengaturan extends Admin_Controller {
 		$this->_json_csrf_response($send_res['success'], $msg, array(
 			'target' => $nomor_valid,
 		));
+	}
+
+	/**
+	 * Endpoint AJAX POST: Kirim langsung satu pesan uji ke Grup WhatsApp via Fonnte (Admin Utama)
+	 */
+	public function wa_test_grup()
+	{
+		if ($this->input->method(TRUE) !== 'POST')
+		{
+			$this->_json_csrf_response(FALSE, 'Metode HTTP tidak diizinkan.');
+			return;
+		}
+
+		$token = $this->fonnte_lib->get_saved_token();
+		if ($token === '')
+		{
+			$this->_json_csrf_response(FALSE, 'Token Fonnte belum diisi. Simpan token terlebih dahulu.');
+			return;
+		}
+
+		$grup_id = $this->fonnte_lib->get_saved_group_id();
+		if ($grup_id === '')
+		{
+			$this->_json_csrf_response(FALSE, 'ID Grup WhatsApp belum diisi. Simpan ID grup terlebih dahulu.');
+			return;
+		}
+
+		$nama_lembaga = (string)$this->pengaturan_model->get('nama_lembaga', 'MTs Nahdlatul Ulama');
+		$pesan        = "Uji koneksi rekap grup WhatsApp {$nama_lembaga} berhasil dikirim pada " . date('d/m/Y H:i') . " WIB.";
+
+		$send_res = $this->fonnte_lib->send_message($token, $grup_id, $pesan);
+
+		// Catat ke Activity_log tanpa nilai ID grup maupun token
+		$log_status = $send_res['success'] ? 'berhasil' : 'gagal (' . $send_res['reason'] . ')';
+		$this->activity_log->log(
+			'kirim_pesan_uji_grup',
+			'pengaturan',
+			"Kirim pesan uji WhatsApp ke grup guru: {$log_status}"
+		);
+
+		$msg = $send_res['success']
+			? 'Pesan uji berhasil dikirim ke grup WhatsApp.'
+			: $send_res['reason'];
+
+		$this->_json_csrf_response($send_res['success'], $msg);
+	}
+
+	/**
+	 * Endpoint POST: Masukkan rekap kehadiran guru manual (Pagi/Sore) ke antrean grup (Admin Utama)
+	 */
+	public function wa_rekap_manual()
+	{
+		if ($this->input->method(TRUE) !== 'POST')
+		{
+			redirect('admin/pengaturan');
+			return;
+		}
+
+		$jenis = trim((string)$this->input->post('jenis', TRUE));
+		if ( ! in_array($jenis, array('rekap_pagi', 'rekap_sore'), TRUE))
+		{
+			$this->session->set_flashdata('error_msg', 'Pilih jenis rekap Pagi atau Sore yang valid.');
+			redirect('admin/pengaturan');
+			return;
+		}
+
+		if ( ! $this->fonnte_lib->has_saved_group_id())
+		{
+			$this->session->set_flashdata('error_msg', 'ID Grup WhatsApp belum disimpan. Simpan ID grup pada Pengaturan WhatsApp terlebih dahulu.');
+			redirect('admin/pengaturan');
+			return;
+		}
+
+		$this->load->library('notifikasi_lib');
+		$res         = $this->notifikasi_lib->antre_rekap($jenis, date('Y-m-d'), TRUE);
+		$label_jenis = ($jenis === 'rekap_pagi') ? 'Rekap Pagi' : 'Rekap Sore';
+
+		if ( ! empty($res['success']) && (int)($res['inserted'] ?? 0) > 0)
+		{
+			$bagian = (int)$res['inserted'];
+			$this->activity_log->log(
+				'kirim_rekap_manual',
+				'pengaturan',
+				"Memasukkan {$label_jenis} manual guru ke antrean pengiriman grup WhatsApp ({$bagian} bagian)"
+			);
+			$this->session->set_flashdata('success_msg', "{$label_jenis} manual berhasil dimasukkan ke antrean pengiriman grup ({$bagian} bagian).");
+		}
+		else
+		{
+			$alasan = ! empty($res['reason']) ? $res['reason'] : 'Gagal memasukkan rekap manual ke antrean.';
+			$this->session->set_flashdata('error_msg', $alasan);
+		}
+
+		redirect('admin/pengaturan');
 	}
 
 	/**

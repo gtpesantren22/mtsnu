@@ -110,6 +110,49 @@ class Fonnte_lib {
 	}
 
 	/**
+	 * Enkripsi ID grup WhatsApp sebelum disimpan ke tabel pengaturan.
+	 *
+	 * @param string $grup_id
+	 * @return string|false
+	 */
+	public function encrypt_group_id($grup_id)
+	{
+		return $this->encrypt_token($grup_id);
+	}
+
+	/**
+	 * Dekripsi ID grup WhatsApp dari tabel pengaturan.
+	 *
+	 * @param string $encrypted_grup_id
+	 * @return string
+	 */
+	public function decrypt_group_id($encrypted_grup_id)
+	{
+		return $this->decrypt_token($encrypted_grup_id);
+	}
+
+	/**
+	 * Ambil dan dekripsi ID grup WhatsApp yang tersimpan di tabel pengaturan.
+	 *
+	 * @return string
+	 */
+	public function get_saved_group_id()
+	{
+		$raw = (string)$this->CI->pengaturan_model->get('wa_grup_id', '');
+		return $this->decrypt_token($raw);
+	}
+
+	/**
+	 * Periksa apakah ID grup WhatsApp sudah tersimpan tanpa membocorkan nilainya.
+	 *
+	 * @return bool
+	 */
+	public function has_saved_group_id()
+	{
+		return ($this->get_saved_group_id() !== '');
+	}
+
+	/**
 	 * Eksekusi request POST ke endpoint Fonnte dengan cURL timeout 15 detik.
 	 *
 	 * @param string $url

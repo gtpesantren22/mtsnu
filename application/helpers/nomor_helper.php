@@ -109,3 +109,24 @@ if ( ! function_exists('samarkan_nomor_wa'))
 	}
 }
 
+if ( ! function_exists('validasi_grup_wa_id'))
+{
+	/**
+	 * Validasi pola ID grup WhatsApp (angka dan tanda hubung diakhiri @g.us).
+	 * Contoh valid: 120363025849281726@g.us atau 628123456789-1612345678@g.us
+	 *
+	 * @param string|null $grup_id
+	 * @return bool
+	 */
+	function validasi_grup_wa_id($grup_id)
+	{
+		$val = trim((string)$grup_id);
+		if ($val === '')
+		{
+			return FALSE;
+		}
+
+		return (preg_match('/^[0-9]+(?:-[0-9]+)*@g\.us$/', $val) === 1);
+	}
+}
+
